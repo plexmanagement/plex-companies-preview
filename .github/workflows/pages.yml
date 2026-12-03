@@ -1,4 +1,4 @@
-name: Materialize images and enable GitHub Pages
+name: Remove temporary helper files
 
 on:
   push:
@@ -7,66 +7,30 @@ on:
 
 permissions:
   contents: write
-  pages: write
-  id-token: write
 
 concurrency:
   group: pages-setup
   cancel-in-progress: false
 
 jobs:
-  setup:
+  cleanup:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Materialize JPEGs from base64
-        run: python3 scripts/materialize-images.py
-
-      - name: Commit binary images if needed
+      - name: Remove temporary helper files
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add assets/img/*.jpg
+          rm -rf assets/img-b64 scripts
+          rm -f README.md .github/workflows/pages.yml
+          rmdir .github/workflows 2>/dev/null || true
+          rmdir .github 2>/dev/null || true
+          git add -A
           if git diff --cached --quiet; then
-            echo "Images already present on main"
+            echo "Nothing to clean"
           else
-            git commit -m "Add binary marketing images"
+            git commit -m "Remove temporary image-encoding helpers and Pages workflow"
             git push
           fi
-
-      - name: Enable GitHub Pages from main branch root
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          set +e
-          BODY='{"source":{"branch":"main","path":"/"}}'
-          echo "$BODY" > /tmp/pages.json
-          if gh api --method POST "/repos/${GITHUB_REPOSITORY}/pages" --input /tmp/pages.json; then
-            echo "Pages site created from main /"
-            exit 0
-          fi
-          echo "POST failed; trying PUT update of existing Pages config"
-          if gh api --method PUT "/repos/${GITHUB_REPOSITORY}/pages" --input /tmp/pages.json; then
-            echo "Pages site updated to main /"
-            exit 0
-          fi
-          echo "Could not set Pages source to main /. Falling back to Actions deploy in next job."
-          echo "USE_ACTIONS_DEPLOY=1" >> "$GITHUB_ENV"
-          exit 0
-
-      - name: Configure Pages (Actions fallback)
-        if: env.USE_ACTIONS_DEPLOY == '1'
-        uses: actions/configure-pages@v5
-
-      - name: Upload Pages artifact (Actions fallback)
-        if: env.USE_ACTIONS_DEPLOY == '1'
-        uses: actions/upload-pages-artifact@v3
-        with:
-          path: .
-
-      - name: Deploy to GitHub Pages (Actions fallback)
-        if: env.USE_ACTIONS_DEPLOY == '1'
-        id: deployment
-        uses: actions/deploy-pages@v4
