@@ -137,7 +137,7 @@ if(est){
     $('#e-wks').textContent=wks+' wks';$('#e-wks-s').textContent='Indicative build duration';
     var mx=Math.max.apply(null,M.divs.map(function(d){return d[2]}));
     $('#csi').innerHTML=M.divs.map(function(d){return '<div class="csi-row"><span class="code">'+d[0]+'</span><span class="nm" title="'+d[1]+'">'+d[1]+'</span><span class="tr"><i style="width:'+(d[2]/mx*100)+'%"></i></span><span class="amt">'+money(hard*d[2]/100,true)+'</span><span class="pc">'+d[2]+'%</span></div>'}).join('');
-    $('#stack').innerHTML=M.divs.map(function(d,i){return '<i title="'+d[0]+' '+d[1]+'" style="width:'+d[2]+'%;background:rgba(122,191,62,'+(0.95-i*0.06).toFixed(2)+')"></i>'}).join('');
+    $('#stack').innerHTML=M.divs.map(function(d,i){return '<i title="'+d[0]+' '+d[1]+'" style="width:'+d[2]+'%;background:rgba(184,150,90,'+(0.95-i*0.06).toFixed(2)+')"></i>'}).join('');
     var acc=0,wkAcc=0;
     $('#draw-line').innerHTML=M.draws.map(function(d){return '<i style="flex-grow:'+d[1]+'"></i>'}).join('');
     $('#draws').innerHTML=M.draws.map(function(d,i){acc+=d[1];var w=Math.max(1,Math.round(wks*acc/100));return '<div class="draw"><span class="no">D'+(i+1)+'</span><span>'+d[0]+'<small>Week '+w+'</small></span><span class="pc">'+d[1]+'%</span><span class="amt">'+money(total*d[1]/100,true)+'</span></div>'}).join('');
@@ -179,7 +179,7 @@ if(pf){
       rows+='<tr><th class="rh" scope="row">'+pct(c)+'</th>';
       vars.forEach(function(v,ci){
         var cc=C*(1+v),vc=N/c-cc,sp=(N/cc-c)*1e4,a=Math.min(1,Math.abs(vc)/(mx*1.6));
-        var bg=vc>=0?'rgba(122,191,62,'+(0.10+a*0.4).toFixed(2)+')':'rgba(190,60,50,'+(0.15+a*0.35).toFixed(2)+')';
+        var bg=vc>=0?'rgba(184,150,90,'+(0.12+a*0.6).toFixed(2)+')':'rgba(196,106,91,'+(0.15+a*0.5).toFixed(2)+')';
         rows+='<td class="'+(ri===1&&ci===1?'base':'')+'" style="background:'+bg+'">'+money(vc,true)+'<small>'+Math.round(sp)+' bps</small></td>';
       });rows+='</tr>';
     });
