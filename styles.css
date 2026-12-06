@@ -769,3 +769,9 @@ dialog.g-modal::backdrop{background:rgba(10,10,11,.72);backdrop-filter:blur(4px)
 .panel-h span,.bar-row .lbl small,.ctl-panel .draw small{color:rgba(244,242,238,.66)}
 .csi-row .pc,.draw .wk,.draw .pc{color:rgba(244,242,238,.7)}
 .g-handoff .g-k{color:var(--bronze-ink)}
+
+/* ---------- v5 brand logos ---------- */
+.brand .logo{display:block;height:60px;width:auto;transition:height .4s var(--ease)}
+.site-header.scrolled .brand .logo{height:50px}
+.foot-top .brand .logo{height:84px}
+@media (max-width:640px){.brand .logo{height:46px}.site-header.scrolled .brand .logo{height:42px}.foot-top .brand .logo{height:64px}}
