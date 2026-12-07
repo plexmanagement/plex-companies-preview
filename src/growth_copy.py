@@ -36,13 +36,13 @@ IDX_FAQ = [
  ('Why use one company for management, brokerage, construction, and development?', 'Because every handoff between separate firms is where money, time, and accountability get lost. At Plex, the team that prices your property also knows what it rents for, what it costs to renovate, and what it takes to operate. You get one plan and one accountable point of contact.'),
  ('Isn’t there a conflict of interest when one company can sell, buy, or manage my property?', 'It’s the right question to ask. Your review lays out each path side by side, in writing, with the trade-offs, and the decision stays yours. Because Plex works across several paths, no single answer is the one we need to sell you. Any relationship between Plex companies on a transaction is disclosed to you in writing.'),
  ('What does it cost?', 'Fees depend on the service and the property, so they’re covered in your review, in writing, before you commit to anything. The review itself comes with no obligation.'),
- ('Which markets do you serve?', 'Frisco and greater North Texas (Collin, Denton, and Dallas counties) from our office at The Star, and the greater Grand Forks region of North Dakota and Minnesota from our Grand Forks office.'),
+ ('Which markets do you serve?', 'Frisco and greater North Texas (Collin, Denton, and Dallas counties) from our office at The Star, and Grand Forks, Fargo, West Fargo, and the greater Grand Forks region of North Dakota and Minnesota from our Grand Forks office.'),
  ('I’m a real estate agent. Will Plex take my client?', 'No. Our Agent Protection Guarantee is put in writing: when you refer a landlord to Plex Property Management, we manage the property, and if that owner decides to sell, the listing goes back to the referring agent.'),
  ('How quickly will someone get back to me?', 'Typically within one business day, from a member of the Plex team who can answer your question, not a call center.'),
 ]
 def index_enhance(b):
     b = replace_hero(b, 'Own real estate that <em>compounds</em>, with one team accountable for all of it.',
-        'Plex Companies brings property management, brokerage, contracting, and development under one roof in Frisco / North Texas and Grand Forks, ND, alongside Plex Hospitality for our restaurant and bar brands. One team, one dataset, and one answer when you call.',
+        'Plex Companies brings property management, brokerage, contracting, and development under one roof in Frisco / North Texas and in North Dakota (Grand Forks, Fargo, and West Fargo), alongside Plex Hospitality for our restaurant and bar brands. One team, one dataset, and one answer when you call.',
         btn('#router', 'Find your path') + mbtn('owner-playbook', 'Free owner playbook', 'ghost', 'hero'))
     routes = [('owner', 'Owner / landlord', 'Compare selling, a cash offer, and holding with Plex management, side by side.', '3-Option Owner Wealth Review', 'real-estate.html#intake'),
               ('investor', 'Investor', 'Buy on real rents, then add capital to Plex-developed projects as a partner.', 'Investor desk &amp; capital partner list', 'real-estate.html#investors'),
@@ -67,7 +67,7 @@ def index_enhance(b):
     b = insert_before(b, '<section class="sec studio-sec" id="flywheel">', fly)
     pl = plan('§', 'How it works', 'Three steps to <em>one</em> honest plan.',
         [('One accountable team', 'Brokerage, construction, management, and development answer to the same leadership.'),
-         ('Operating since 2018', 'Serving owners across North Texas and the Grand Forks region.'),
+         ('Operating since 2018', 'Serving owners across North Texas and North Dakota, including Grand Forks, Fargo, and West Fargo.'),
          ('We own what we build', 'Plex builds, manages, and holds its own assets, so our advice is tested on our own balance sheet.'),
          ('Real data, not guesses', 'Pricing, budgets, and underwriting start from doors we manage and jobs we complete.')],
         [('Tell us where you stand', 'Two minutes: what you own or want, where, and when.'),

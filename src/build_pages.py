@@ -173,13 +173,13 @@ for i,(h,img,tag,name,p,dom) in enumerate(divs):
     body+=f'<a class="division rv d{i}{" hosp" if not img else ""}" href="{h}"{rel}><div class="ph">{ph}<span class="no">0{i+1} / 05</span></div><div class="body"><span class="tag">{tag}</span><h3>{name}</h3><p>{p}</p><span class="go">{dom} {ARROW}</span></div></a>'
 body+='</div></div></section>'
 
-VCITY={'varsity-ice-house':'Grand Forks, ND','the-loft-bar':'Grand Forks, ND','crush-taco':'Frisco, TX'}
-VENUES=[('varsity-ice-house','Varsity Ice House',720,224),('the-loft-bar','The Loft Bar',720,719),('crush-taco','Crush Taco',640,660)]
+VCITY={'varsity-ice-house':'Grand Forks, ND','the-loft-bar':'Grand Forks, ND','deeks-pizza':'Grand Forks, Fargo & West Fargo, ND'}
+VENUES=[('varsity-ice-house','Varsity Ice House',720,224),('the-loft-bar','The Loft Bar',720,719),('deeks-pizza',"Deek's Pizza",640,641)]
 body+=f'''<section class="sec dark hosp-sec" id="hospitality" data-brand="plex-hospitality" aria-labelledby="hosp-h"><div class="wrap hosp-grid">
 <div class="rv"><div class="eyebrow">Plex Hospitality</div>{logo_img("plex-hospitality",84,"logo hosp-logo","Plex Hospitality")}
 <h2 class="h2" id="hosp-h">Neighborhood restaurants and bars, run to <em>one standard</em>.</h2>
 <p class="lede">Plex Hospitality is the operating company for our restaurant and bar brands. Every venue keeps its own name and character. Plex keeps the operation steady behind it.</p>
-<p class="placeholder"><b>Placeholder</b> Venue pages, locations, and hours will be added here once confirmed.</p></div>
+<p class="placeholder"><b>Placeholder</b> Venue pages and hours will be added here once confirmed. Locations are listed with each venue and on the North Dakota market hub.</p></div>
 <ul class="venues rv d1" aria-label="Plex Hospitality venues">'''
 for k,n,w,h in VENUES:
     body+=f'<li><span class="plate"><img src="assets/brand/venues/{k}.png" alt="{n} logo" width="{w}" height="{h}" loading="lazy"></span><span class="vn">{n}<small>{VCITY[k]}</small></span></li>'
@@ -206,7 +206,7 @@ body+=f'''<section class="sec"><div class="wrap">{head('03','Portfolio &amp; cap
 
 body+=f'''<section class="sec markets" id="markets"><div class="bg"><img src="assets/img/market-frisco-gf.jpg" alt="" loading="lazy"></div><div class="wrap">{head('04','Two-market command','Two markets. <em>One</em> operating system.','Local teams on the ground in both markets, running on one shared playbook, dataset, and standard.')}
 <div class="mkt-grid rv"><div class="mkt"><span class="k">Market 01 · Headquarters</span><h3>Frisco /<br>North Texas</h3><dl><dt>Office</dt><dd>5 Cowboys Way #300<br>Frisco, TX 75034 · The Star</dd><dt>Direct</dt><dd><a href="tel:+14692244515">(469) 224-4515</a></dd><dt>Counties</dt><dd>Collin, Denton &amp; Dallas</dd></dl><a class="btn ghost sm" href="north-texas.html">Explore North Texas</a><div class="chips"><span>Frisco</span><span>Plano</span><span>Prosper</span><span>McKinney</span><span>Allen</span><span>Celina</span><span>The Colony</span><span>Little Elm</span><span>Lewisville</span></div></div>
-<div class="mkt"><span class="k">Market 02 · Upper Midwest</span><h3>Grand Forks,<br>North Dakota</h3><dl><dt>Office</dt><dd>510 N Washington St, Suite 4<br>Grand Forks, ND 58203</dd><dt>Direct</dt><dd><a href="tel:+17013569909">(701) 356-9909</a></dd><dt>Region</dt><dd>Greater Grand Forks, ND &amp; MN</dd></dl><a class="btn ghost sm" href="north-dakota.html">Explore North Dakota</a><div class="chips"><span>Grand Forks</span><span>East Grand Forks</span><span>Grand Forks AFB</span><span>Red River Valley</span></div></div></div>
+<div class="mkt"><span class="k">Market 02 · Upper Midwest</span><h3>Grand Forks,<br>North Dakota</h3><dl><dt>Office</dt><dd>510 N Washington St, Suite 4<br>Grand Forks, ND 58203</dd><dt>Direct</dt><dd><a href="tel:+17013569909">(701) 356-9909</a></dd><dt>Region</dt><dd>Grand Forks, Fargo, West Fargo, and Greater Grand Forks, ND &amp; MN</dd></dl><a class="btn ghost sm" href="north-dakota.html">Explore North Dakota</a><div class="chips"><span>Grand Forks</span><span>Fargo</span><span>West Fargo</span><span>East Grand Forks</span><span>Grand Forks AFB</span><span>Red River Valley</span></div></div></div>
 <div class="corp rv"><span class="k">Corporate · Toll-free</span><a href="tel:+18889099718">(888) 909-9718</a><a class="btn ghost sm" href="mailto:info@plexmanagement.com">info@plexmanagement.com</a></div></div></section>'''
 
 body+=f'''<section class="sec tight"><div class="wrap cta-band"><div class="rv"><div class="eyebrow">Start a conversation</div><h2 class="h2" style="margin-top:22px">Own property in Frisco or Grand Forks? <em>Let’s compare your options.</em></h2></div>

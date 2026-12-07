@@ -29,7 +29,7 @@ CO = {
              role='The operating company for our restaurant and bar brands. Each venue keeps its own name and character.'),
 }
 # company -> markets. Evidence per placement is in BRAND-V8-NOTES.md.
-COMPANY_MARKETS = {'re': ['nt', 'nd'], 'pm': ['nt', 'nd'], 'con': ['nt', 'nd'], 'dev': ['nt', 'nd'], 'hosp': ['nt', 'nd']}
+COMPANY_MARKETS = {'re': ['nt', 'nd'], 'pm': ['nt', 'nd'], 'con': ['nt', 'nd'], 'dev': ['nt', 'nd'], 'hosp': ['nd']}
 
 SERVICES = {
  ('re', 'nt'): ['3-Option Owner Wealth Review for owners in Frisco and North Texas', 'Licensed in Texas (disclosures below)', 'Investor desk and agent referral partner program'],
@@ -40,39 +40,39 @@ SERVICES = {
  ('con', 'nd'): ['Restaurant and commercial tenant finish-outs', 'Custom homes, rehabs, and CapEx programs', 'CSI-line budgets before you commit'],
  ('dev', 'nt'): ['Site submissions reviewed against real Plex rent and cost data', 'Land partners and a capital partner list', 'Underwritten with Plex PM rents and Plex Contracting costs'],
  ('dev', 'nd'): ['Site submissions reviewed against real Plex rent and cost data', 'Land partners and a capital partner list', 'Underwritten with Plex PM rents and Plex Contracting costs'],
- ('hosp', 'nt'): ['Restaurant and bar operating company', 'Venue in Frisco, TX (below)'],
- ('hosp', 'nd'): ['Restaurant and bar operating company', 'Two venues on Demers Ave in Grand Forks (below)'],
+ ('hosp', 'nd'): ['Restaurant and bar operating company', 'Deek’s Pizza in Grand Forks, Fargo, and West Fargo', 'Varsity Ice House and The Loft on Demers Ave in Grand Forks'],
 }
 
 MARKETS = {
  'nt': dict(
     path='north-texas.html', name='North Texas', num='01', badge='Headquarters', city='Frisco', short='Frisco / DFW',
     title='North Texas | Plex Companies in Frisco & DFW',
-    desc='Every Plex company in North Texas: real estate, property management, contracting, development, and hospitality, from the Frisco office at The Star.',
-    h1='North Texas. Every Plex company, <em>one</em> local office.',
-    lede='Plex Real Estate, Property Management, Contracting, Development, and Hospitality work together in Frisco and across Collin, Denton, and Dallas counties, from our office at The Star.',
+    desc='Plex companies in North Texas: real estate, property management, contracting, and development, from the Frisco office at The Star.',
+    h1='North Texas. The local companies, <em>one</em> office.',
+    lede='Plex Real Estate, Property Management, Contracting, and Development work together in Frisco and across Collin, Denton, and Dallas counties, from our office at The Star.',
     office=('Frisco / North Texas office', ['5 Cowboys Way #300', 'Frisco, TX 75034', 'At The Star'], '(469) 224-4515', '+14692244515',
             'https://www.google.com/maps/search/?api=1&query=5+Cowboys+Way+%23300+Frisco+TX+75034'),
     where='Frisco / DFW · Collin, Denton and Dallas counties',
     areas_h='Where we work in North Texas', areas_lede='Plex Property Management serves Collin, Denton, and Dallas counties from the Frisco office. The cities below are the published service area.',
     areas=['Frisco', 'Plano', 'Prosper', 'McKinney', 'Allen', 'Celina', 'Carrollton', 'The Colony', 'Little Elm', 'Addison', 'Lewisville', 'Coppell', 'Richardson', 'Princeton', 'Anna', 'Melissa', 'Denton', 'Flower Mound', 'Highland Village', 'Wylie', 'Murphy', 'Sachse'],
-    venues=[('crush-taco', 'Crush Taco', '360 Stonebrook Pkwy #100, Frisco, TX 75036', 'https://crushtaco.com/', 640, 660)],
+    venues=[],
     venue_note='Venue pages, hours, and menus live on each venue&rsquo;s own site.',
     form_hint='On the Real Estate and Contracting forms, choose <b>Frisco / North Texas</b> under Market.',
     other='nd'),
  'nd': dict(
     path='north-dakota.html', name='North Dakota', num='02', badge='Grand Forks', city='Grand Forks', short='Grand Forks, ND',
     title='North Dakota | Plex Companies in Grand Forks',
-    desc='Every Plex company in North Dakota: real estate, property management, contracting, development, and hospitality, from the Grand Forks office.',
+    desc='Every Plex company in North Dakota: real estate, property management, contracting, development, and hospitality, from the Grand Forks office, serving Grand Forks, Fargo, West Fargo, and the greater Grand Forks area.',
     h1='Grand Forks. Every Plex company, <em>one</em> local office.',
-    lede='Plex Real Estate, Property Management, Contracting, Development, and Hospitality work together in Grand Forks and the greater Grand Forks area, from our downtown office.',
+    lede='Plex Real Estate, Property Management, Contracting, Development, and Hospitality work together in Grand Forks, Fargo, West Fargo, and the greater Grand Forks area, from our downtown Grand Forks office.',
     office=('Grand Forks, ND office', ['510 N Washington St, Suite 4', 'Grand Forks, ND 58203'], '(701) 356-9909', '+17013569909',
             'https://www.google.com/maps/search/?api=1&query=510+N+Washington+St+Suite+4+Grand+Forks+ND+58203'),
-    where='Grand Forks · Greater Grand Forks, ND & MN',
-    areas_h='Where we work around Grand Forks', areas_lede='Plex Property Management serves the greater Grand Forks area in North Dakota and Minnesota from the Grand Forks office, and commercial property across the Red River Valley.',
-    areas=['Grand Forks, ND', 'East Grand Forks, MN', 'Maple Lake, MN', 'Thompson, ND', 'Larimore, ND', 'Grand Forks AFB area', 'Red River Valley (commercial)'],
+    where='Grand Forks, Fargo & West Fargo · Greater Grand Forks, ND & MN',
+    areas_h='Where we work in North Dakota', areas_lede='Plex serves Grand Forks, Fargo, and West Fargo from the Grand Forks office, along with the greater Grand Forks area in North Dakota and Minnesota. Commercial property management also covers the Red River Valley.',
+    areas=['Grand Forks, ND', 'Fargo, ND', 'West Fargo, ND', 'East Grand Forks, MN', 'Maple Lake, MN', 'Thompson, ND', 'Larimore, ND', 'Grand Forks AFB area', 'Red River Valley (commercial)'],
     venues=[('varsity-ice-house', 'Varsity Ice House', '1405 Demers Ave, Grand Forks, ND 58201', 'https://varsityicehouse.com/', 720, 224),
-            ('the-loft-bar', 'The Loft Bar', '308 Demers Ave, Grand Forks, ND 58201', 'https://theloftbargf.com/', 720, 719)],
+            ('the-loft-bar', 'The Loft Bar', '308 Demers Ave, Grand Forks, ND 58201', 'https://theloftbargf.com/', 720, 719),
+            ('deeks-pizza', "Deek's Pizza", '512 N Washington St, Grand Forks, ND 58203<br>702 University Dr N, Fargo, ND 58102<br>635 32nd Ave E #132, West Fargo, ND 58078', 'https://deekspizza.com/', 640, 641)],
     venue_note='Venue pages, hours, and menus live on each venue&rsquo;s own site.',
     form_hint='On the Real Estate and Contracting forms, choose <b>Grand Forks, ND</b> under Market.',
     other='nt'),
@@ -135,14 +135,23 @@ def hub(mk, logo_img):
 <div class="cta-row">{btn("#companies", "See who serves " + m["name"])}{btn("#hub-contact", "Talk to the local team", "ghost")}</div></div>
 <aside class="mk-office" aria-label="{t}"><p class="g-k">Local office</p><h2>{t}</h2><address>{"<br>".join(addr)}</address>
 <p><a class="mk-tel" href="tel:{tel}">{ph}</a></p><p class="mk-sub"><a href="{mapu}" rel="noopener">Open in Maps</a> · Toll-free <a href="tel:+18889099718">{TOLL}</a></p></aside></div></section>'''
+    if len(here)==5:
+        co_lede='Five companies, one cycle: find it, hold it, build it, develop it, and operate it. Each card links to the right next step.'
+    else:
+        co_lede='Real Estate, Property Management, Contracting, and Development, from the local office. Plex Hospitality is currently based in North Dakota. Each card links to the right next step.'
     comp = (f'<section class="sec paper mk-companies" id="companies" aria-labelledby="mkco-h"><div class="wrap">'
-            f'{head("01", "Plex in " + m["name"], "Who serves " + m["name"] + ".", "Five companies, one cycle: find it, hold it, build it, develop it, and operate it. Each card links to the right next step.").replace("<h2 ", "<h2 id=\"mkco-h\" ")}'
+            f'{head("01", "Plex in " + m["name"], "Who serves " + m["name"] + ".", co_lede).replace("<h2 ", "<h2 id=\"mkco-h\" ")}'
             f'<div class="mk-co-grid">{cards}</div></div></section>')
     area = (f'<section class="sec mk-areas" id="areas"><div class="wrap">{head("02", "Service area", m["areas_h"], m["areas_lede"])}'
             f'<div class="chips mk-chips rv">{areas}</div></div></section>')
-    ven = (f'<section class="sec dark hosp-sec mk-venues" id="venues" data-brand="plex-hospitality" aria-labelledby="mkv-h"><div class="wrap">'
-           f'{head("03", "Plex Hospitality", "Venues in " + m["name"] + ".", "Every venue keeps its own name and character. Plex keeps the operation steady behind it. " + m["venue_note"]).replace("<h2 ", "<h2 id=\"mkv-h\" ")}'
-           f'<ul class="venues mk-venues-list rv" aria-label="Plex Hospitality venues in {m["name"]}">{venues}</ul></div></section>')
+    if m['venues']:
+        ven = (f'<section class="sec dark hosp-sec mk-venues" id="venues" data-brand="plex-hospitality" aria-labelledby="mkv-h"><div class="wrap">'
+               f'{head("03", "Plex Hospitality", "Venues in " + m["name"] + ".", "Every venue keeps its own name and character. Plex keeps the operation steady behind it. " + m["venue_note"]).replace("<h2 ", "<h2 id=\"mkv-h\" ")}'
+               f'<ul class="venues mk-venues-list rv" aria-label="Plex Hospitality venues in {m["name"]}">{venues}</ul></div></section>')
+    else:
+        ven = (f'<section class="sec dark hosp-sec mk-venues" id="venues" data-brand="plex-hospitality" aria-labelledby="mkv-h"><div class="wrap mk-hosp-empty">'
+               f'{head("03", "Plex Hospitality", "Hospitality is currently based in <em>North Dakota</em>.", "Plex Hospitality’s restaurant and bar venues are in North Dakota. There is no current Plex Hospitality venue in North Texas.").replace("<h2 ", "<h2 id=\"mkv-h\" ")}'
+               f'<div class="cta-row">{btn("north-dakota.html#venues", "See venues in North Dakota")}</div></div></section>')
     legal_s = (f'<section class="sec tight mk-legal" id="licensing" aria-labelledby="mkl-h"><div class="wrap"><div class="mk-legal-in rv"><p class="eyebrow">Licensing</p>'
                f'<h2 class="h3" id="mkl-h">{legal_h}</h2><div class="mk-legal-body">{legal}</div></div></div></section>')
     contact = (f'<section class="sec dark mk-contact" id="hub-contact" aria-labelledby="mkct-h"><div class="wrap mk-contact-in"><div class="rv"><p class="eyebrow">Talk to the local team</p>'
@@ -168,7 +177,8 @@ CSS = '''
 .nav-links .sub a{display:block;padding:11px 20px;opacity:.85}
 .nav-links .sub a:hover,.nav-links .sub a:focus-visible{opacity:1;background:rgba(244,242,238,.06)}
 .nav-links .sub a[aria-current]::after{display:none}
-.venues .vn small{display:block;margin-top:4px;font-size:.74rem;letter-spacing:.02em;color:rgba(244,242,238,.6)}
+.venues .vn small{display:block;margin-top:4px;font-size:.74rem;letter-spacing:.02em;line-height:1.45;color:rgba(244,242,238,.6)}
+.mk-hosp-empty .cta-row{margin-top:28px}
 .foot-cols address a.mk-link,.foot-cols .mk-link{display:inline-block;margin-top:8px;color:var(--bronze-lt);text-decoration:none;border-bottom:1px solid rgba(244,242,238,.25)}
 .foot-cols .mk-link:hover{border-color:var(--bronze-lt)}
 
