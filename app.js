@@ -43,24 +43,27 @@ function seg(group,cb){
 
 /* ---------- Flywheel explorer ---------- */
 var FLY={
- pm:{name:'Plex Property Management',role:'The recurring-revenue engine and the platform’s source of truth: live rent rolls, vacancy, and operating costs across every managed door.',href:'https://plexpropertymanagement.com',cta:'Visit plexpropertymanagement.com',
-  feeds:[['re','Landlords ready to sell are routed to Plex Real Estate, so the listing team already knows the asset, the tenants, and the numbers.'],['con','Turns, make-ready, and CapEx flow to Plex Contracting at portfolio pricing with standardized finish specs.'],['dev','Actual rents, vacancy, and OpEx underwrite every Plex Development pro forma, so no deal rests on a broker’s projections.']]},
- re:{name:'Plex Real Estate',role:'The owner conversation. Every seller hears three honest paths (retail, cash, or keep and manage), and every lead ends up with somewhere to go.',href:'real-estate.html',cta:'Explore the 3-Option Owner Play',
-  feeds:[['pm','Investor buyers close and hand off to Plex Property Management on day one, with rent comps proven before closing.'],['con','Pre-listing repairs and buyer renovations are scoped and priced by Plex Contracting before the offer is written.'],['dev','Off-market sites, tired assets, and land surface through owner conversations before they reach the MLS.']]},
- con:{name:'Plex Contracting',role:'Cost discipline. Every job is estimated and tracked by CSI division, building a proprietary $/SF library from completed work.',href:'contracting.html',cta:'See Plex Contracting',
-  feeds:[['pm','Durable, standardized finishes lower turn cost and maintenance across every managed door.'],['re','Renovated, inspection-ready listings sell faster and at stronger prices.'],['dev','As-built $/SF by CSI division takes the guesswork out of development budgets and contingency.']]},
- dev:{name:'Plex Development',role:'The wealth engine. Ground-up, value-add, and build-to-hold projects that use all three data streams and stay in the portfolio.',href:'development.html',cta:'Open the Pro Forma Studio',
-  feeds:[['pm','Stabilized assets hand off to Plex Property Management and stay managed for the long term.'],['re','Completed product, lease-ups, and dispositions are marketed through Plex Real Estate.'],['con','Ground-up and repositioning scopes keep Plex Contracting crews loaded and costs benchmarked.']]}
+ re:{step:'Find and acquire',name:'Plex Real Estate',role:'The owner conversation. Every seller hears three honest paths (retail, cash, or keep and manage), and every lead ends up with somewhere to go.',href:'real-estate.html',cta:'Explore the 3-Option Owner Play',
+  feeds:[['con','Pre-listing repairs and buyer renovations are scoped and priced by Plex Contracting before the offer is written.'],['dev','Off-market sites, tired assets, and land surface through owner conversations before they reach the MLS.'],['pm','Investor buyers close and hand off to Plex Property Management on day one, with rent comps proven before closing.'],['hosp','Retail and restaurant-ready space found through owner conversations can be considered for Plex Hospitality venues.']]},
+ con:{step:'Build out',name:'Plex Contracting',role:'Cost discipline. Every job is estimated and tracked by CSI division, building a proprietary $/SF library from completed work.',href:'contracting.html',cta:'See Plex Contracting',
+  feeds:[['re','Renovated, inspection-ready listings sell faster and at stronger prices.'],['dev','As-built $/SF by CSI division takes the guesswork out of development budgets and contingency.'],['pm','Durable, standardized finishes lower turn cost and maintenance across every managed door.'],['hosp','Restaurant and bar build-outs and refreshes are scoped, priced, and sequenced by Plex Contracting.']]},
+ dev:{step:'Entitle',name:'Plex Development',role:'The wealth engine. Ground-up, value-add, and build-to-hold projects that use every data stream and stay in the portfolio.',href:'development.html',cta:'Open the Pro Forma Studio',
+  feeds:[['re','Completed product, lease-ups, and dispositions are marketed through Plex Real Estate.'],['con','Ground-up and repositioning scopes keep Plex Contracting crews loaded and costs benchmarked.'],['pm','Stabilized assets hand off to Plex Property Management and stay managed for the long term.'],['hosp','Food-and-beverage and retail space in a Plex project gives a venue a place to operate.']]},
+ pm:{step:'Run the asset',name:'Plex Property Management',role:'The recurring-revenue engine and the platform’s source of truth: live rent rolls, vacancy, and operating costs across every managed door.',href:'https://plexpropertymanagement.com',cta:'Visit plexpropertymanagement.com',
+  feeds:[['re','Landlords ready to sell are routed to Plex Real Estate, so the listing team already knows the asset, the tenants, and the numbers.'],['con','Turns, make-ready, and CapEx flow to Plex Contracting at portfolio pricing with standardized finish specs.'],['dev','Actual rents, vacancy, and OpEx underwrite every Plex Development pro forma, so no deal rests on a broker’s projections.'],['hosp','Property management runs the building around the venue: leasing, maintenance, and owner reporting.']]},
+ hosp:{step:'Operate venues',name:'Plex Hospitality',role:'The operating arm of the cycle. Plex runs restaurant and bar venues on real property, proof that we run real businesses, not just buildings.',href:'#hospitality',cta:'Meet the venues',
+  feeds:[['re','Running venues sharpens how we evaluate retail and restaurant space for owners who buy, sell, or lease it.'],['con','Restaurant and bar scopes stay a natural fit for Plex Contracting’s finish-out work.'],['dev','First-hand operating experience informs how food-and-beverage and retail space is programmed in a project.'],['pm','Operating venues keeps the team close to the tenant side of the lease: hours, traffic, deliveries, and upkeep.']]}
 };
-var NAMES={pm:'Property Mgmt',re:'Real Estate',con:'Contracting',dev:'Development'};
+var NAMES={pm:'Property Mgmt',re:'Real Estate',con:'Contracting',dev:'Development',hosp:'Hospitality'};
+var STEPS=['re','con','dev','pm','hosp'];
 var fp=$('#fly-panel');
 if(fp){
   var setFly=function(k){
-    var d=FLY[k];
+    var d=FLY[k];fp.dataset.k=k;
     $$('.fly-svg .node').forEach(function(n){n.classList.toggle('on',n.dataset.k===k);n.setAttribute('aria-pressed',n.dataset.k===k)});
     $$('.fly-svg .edge').forEach(function(e){e.classList.toggle('on',e.dataset.a===k||e.dataset.b===k)});
     $$('.fly-tabs button').forEach(function(b){b.setAttribute('aria-selected',b.dataset.k===k)});
-    fp.innerHTML='<div class="eyebrow">Selected division</div><h3 style="margin-top:18px">'+d.name+'</h3><p class="role">'+d.role+'</p><ul class="feeds">'+
+    fp.innerHTML='<div class="eyebrow">Step '+(STEPS.indexOf(k)+1)+' of 5 · '+d.step+'</div><h3 style="margin-top:18px">'+d.name+'</h3><p class="role">'+d.role+'</p><ul class="feeds">'+
       d.feeds.map(function(f){return '<li><span class="to">→ '+NAMES[f[0]]+'</span><p>'+f[1]+'</p></li>'}).join('')+
       '</ul><a class="link" href="'+d.href+'"'+(d.href.indexOf('http')===0?' rel="noopener"':'')+'>'+d.cta+' <svg viewBox="0 0 16 10" width="16" height="10" fill="none" stroke="currentColor"><path d="M0 5h15M11 1l4 4-4 4"/></svg></a>';
   };
@@ -69,7 +72,7 @@ if(fp){
     n.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();setFly(n.dataset.k)}});
   });
   $$('.fly-tabs button').forEach(function(b){b.addEventListener('click',function(){setFly(b.dataset.k)})});
-  setFly('pm');
+  setFly('re');
 }
 
 /* ---------- 3-Option Owner Wealth Studio ---------- */
