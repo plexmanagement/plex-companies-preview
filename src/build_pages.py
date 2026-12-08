@@ -5,10 +5,10 @@ D=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))+'/'
 ARROW='<svg viewBox="0 0 16 10" width="16" height="10" fill="none" stroke="currentColor" aria-hidden="true"><path d="M0 5h15M11 1l4 4-4 4"/></svg>'
 import re as _re0
 # ---- Brand system (Plex brand package v1): logos live in assets/brand/ (see src/brand_assets.py) ----
-BRAND_KEY={'Companies':'plex-companies','Real Estate':'plex-real-estate','Contracting':'plex-contracting','Development':'plex-development'}
-FAMILY=[('plex-companies','Plex Companies','index.html'),('plex-property-management','Plex Property Management','https://plexpropertymanagement.com'),
+BRAND_KEY={'Companies':'plex-companies','Real Estate':'plex-real-estate','Contracting':'plex-contracting','Development':'plex-development','Property Management':'plex-property-management','Hospitality':'plex-hospitality'}
+FAMILY=[('plex-companies','Plex Companies','index.html'),('plex-property-management','Plex Property Management','property-management.html'),
         ('plex-real-estate','Plex Real Estate','real-estate.html'),('plex-contracting','Plex Contracting','contracting.html'),
-        ('plex-development','Plex Development','development.html'),('plex-hospitality','Plex Hospitality','index.html#hospitality')]
+        ('plex-development','Plex Development','development.html'),('plex-hospitality','Plex Hospitality','hospitality.html')]
 def _aspect(key):
     vb=[float(x) for x in _re0.search(r'viewBox="([^"]+)"',open(D+f'assets/brand/{key}-horizontal-reversed.svg').read()).group(1).split()]
     return vb[2]/vb[3]
@@ -25,7 +25,7 @@ def social(sub,base):
     return (f'<meta property="og:image" content="{img}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">'
             f'<meta property="og:image:alt" content="Plex {sub} logo"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="{img}">')
 FONTS='<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">'
-NAV=[('index.html','Companies'),('https://plexpropertymanagement.com','Property Mgmt'),('real-estate.html','Real Estate'),('contracting.html','Contracting'),('development.html','Development'),('index.html#hospitality','Hospitality')]
+NAV=[('index.html','Companies'),('property-management.html','Property Mgmt'),('real-estate.html','Real Estate'),('contracting.html','Contracting'),('development.html','Development'),('hospitality.html','Hospitality')]
 def header(cur,sub,cta,home=None):
     links=''.join(f'<li><a href="{h}"{" aria-current=\"page\"" if h==cur else ""}{" rel=\"noopener\"" if h.startswith("http") else ""}>{t}</a></li>' for h,t in NAV)
     mk=''.join(f'<li><a href="{m["path"]}"{" aria-current=\"page\"" if m["path"]==cur else ""}>{m["name"]}</a></li>' for m in MK.MARKETS.values())
@@ -46,7 +46,7 @@ def footer(sub):
 <div class="foot-top"><p class="display">Find it. Build it.<br><em>Manage it.</em> Hold it.</p>{brand(sub)}</div>
 {FAMILY_STRIP}
 <div class="foot-cols">
-<div><h4>Platform</h4><ul><li><a href="index.html">Plex Companies</a></li><li><a href="https://plexpropertymanagement.com" rel="noopener">Plex Property Management</a></li><li><a href="real-estate.html">Plex Real Estate</a></li><li><a href="contracting.html">Plex Contracting</a></li><li><a href="development.html">Plex Development</a></li><li><a href="index.html#hospitality">Plex Hospitality</a></li><li><a href="https://guysthatbuy.com" rel="noopener">Guys That Buy</a></li></ul><h4 style="margin-top:22px">Markets</h4><ul><li><a href="north-texas.html">North Texas</a></li><li><a href="north-dakota.html">North Dakota</a></li></ul></div>
+<div><h4>Platform</h4><ul><li><a href="index.html">Plex Companies</a></li><li><a href="property-management.html">Plex Property Management</a></li><li><a href="real-estate.html">Plex Real Estate</a></li><li><a href="contracting.html">Plex Contracting</a></li><li><a href="development.html">Plex Development</a></li><li><a href="hospitality.html">Plex Hospitality</a></li><li><a href="https://guysthatbuy.com" rel="noopener">Guys That Buy</a></li></ul><h4 style="margin-top:22px">Markets</h4><ul><li><a href="north-texas.html">North Texas</a></li><li><a href="north-dakota.html">North Dakota</a></li></ul></div>
 <div><h4>Frisco / North Texas</h4><address>5 Cowboys Way #300<br>Frisco, TX 75034<br>At The Star<br><a href="tel:+14692244515">(469) 224-4515</a></address><a class="mk-link" href="north-texas.html">North Texas market</a></div>
 <div><h4>Grand Forks, ND</h4><address>510 N Washington St, Suite 4<br>Grand Forks, ND 58203<br><a href="tel:+17013569909">(701) 356-9909</a></address><a class="mk-link" href="north-dakota.html">North Dakota market</a></div>
 <div><h4>Corporate</h4><address><a href="tel:+18889099718">(888) 909-9718</a><br><a href="mailto:info@plexmanagement.com">info@plexmanagement.com</a><br>Serving owners since 2018</address></div>
@@ -81,10 +81,10 @@ def page(fn,title,desc,sub,cta,body):
     open(D+fn,'w').write(html)
 def _relink(html,prefix):
     return _re.sub(r'(href|src)="(?!https?:|#|mailto:|tel:|data:|/|\.\./)([^"]+)"',lambda m:f'{m.group(1)}="{prefix}{m.group(2)}"',html)
-def shell(path,title,desc,body,robots='noindex, follow',sub='Companies'):
+def shell(path,title,desc,body,robots='noindex, follow',sub='Companies',extra=''):
     depth=path.count('/');prefix='../'*depth
-    home={'Companies':'index.html','Real Estate':'real-estate.html','Contracting':'contracting.html','Development':'development.html'}[sub]
-    html=_doc(title,desc,sub,('index.html#start','Start here'),body,extra=social(sub,GC.BASE_URL),robots=robots,scripts='app.js growth.js',bodycls=' class="g-docpage"').replace('{HEADER}',header('',sub,('index.html#start','Start here'),home=home))
+    home={'Companies':'index.html','Real Estate':'real-estate.html','Contracting':'contracting.html','Development':'development.html','Property Management':'property-management.html','Hospitality':'hospitality.html'}[sub]
+    html=_doc(title,desc,sub,('index.html#start','Start here'),body,extra=social(sub,GC.BASE_URL)+extra,robots=robots,scripts='app.js growth.js',bodycls=' class="g-docpage"').replace('{HEADER}',header('',sub,('index.html#start','Start here'),home=home))
     html=_relink(html,prefix)
     os.makedirs(os.path.dirname(D+path),exist_ok=True)
     open(D+path,'w').write(html)
@@ -162,11 +162,11 @@ body=hero('hero-companies','Twilight view of a modern limestone and glass mixed-
 
 body+=f'''<section class="sec" id="platform"><div class="wrap">{head('01','The platform','Five companies.<br>One <em>standard</em> of accountability.','Most owners juggle a broker, a contractor, and a property manager who blame each other. At Plex, one team answers for the whole life of the asset.')}
 <div class="divisions">'''
-divs=[('https://plexpropertymanagement.com','hero-companies-sm','Property Management','Plex Property Management','Leasing, rent collection, maintenance, and owner reporting for residential, multifamily, and commercial portfolios.','plexpropertymanagement.com'),
+divs=[('property-management.html','hero-companies-sm','Property Management','Plex Property Management','Leasing, rent collection, maintenance, and owner reporting for residential, multifamily, commercial, and industrial property.','Explore property management'),
 ('real-estate.html','hero-real-estate-sm','Brokerage','Plex Real Estate','The 3-Option Owner Play: list retail, take a fast as-is cash offer, or keep the asset and cash-flow it.','plexrealestate.com'),
 ('contracting.html','hero-contracting-sm','Construction','Plex Contracting','Restaurant and commercial finish-outs, residential new builds, rehabs, and portfolio CapEx.','plexcontracting.com'),
 ('development.html','hero-development-sm','Development','Plex Development','Ground-up, value-add, and build-to-hold projects underwritten on our own rents and costs.','plexcompanies.com/development'),
-('#hospitality',None,'Hospitality','Plex Hospitality','The operating company for our restaurant and bar brands. Each venue keeps its own name and character.','Meet the venues')]
+('hospitality.html',None,'Hospitality','Plex Hospitality','The operating company for our restaurant and bar brands. Each venue keeps its own name and character.','Meet the venues')]
 for i,(h,img,tag,name,p,dom) in enumerate(divs):
     rel=' rel="noopener"' if h.startswith('http') else ''
     ph=f'<img src="assets/img/{img}.jpg" alt="" loading="lazy">' if img else f'<span class="ph-brand">{logo_img("plex-hospitality",72,alt="Plex Hospitality")}</span>'
@@ -179,7 +179,7 @@ body+=f'''<section class="sec dark hosp-sec" id="hospitality" data-brand="plex-h
 <div class="rv"><div class="eyebrow">Plex Hospitality</div>{logo_img("plex-hospitality",84,"logo hosp-logo","Plex Hospitality")}
 <h2 class="h2" id="hosp-h">Neighborhood restaurants and bars, run to <em>one standard</em>.</h2>
 <p class="lede">Plex Hospitality is the operating company for our restaurant and bar brands. Every venue keeps its own name and character. Plex keeps the operation steady behind it.</p>
-<p class="placeholder"><b>Placeholder</b> Venue pages and hours will be added here once confirmed. Locations are listed with each venue and on the North Dakota market hub.</p></div>
+<div class="cta-row">{btn('hospitality.html','Meet the venues')}{btn('north-dakota.html#venues','Find a venue near you','ghost')}</div></div>
 <ul class="venues rv d1" aria-label="Plex Hospitality venues">'''
 for k,n,w,h in VENUES:
     body+=f'<li><span class="plate"><img src="assets/brand/venues/{k}.png" alt="{n} logo" width="{w}" height="{h}" loading="lazy"></span><span class="vn">{n}<small>{VCITY[k]}</small></span></li>'
@@ -209,7 +209,7 @@ body+=f'''<section class="sec markets" id="markets"><div class="bg"><img src="as
 <div class="mkt"><span class="k">Market 02 · Upper Midwest</span><h3>Grand Forks,<br>North Dakota</h3><dl><dt>Office</dt><dd>510 N Washington St, Suite 4<br>Grand Forks, ND 58203</dd><dt>Direct</dt><dd><a href="tel:+17013569909">(701) 356-9909</a></dd><dt>Region</dt><dd>Grand Forks, Fargo, West Fargo, and Greater Grand Forks, ND &amp; MN</dd></dl><a class="btn ghost sm" href="north-dakota.html">Explore North Dakota</a><div class="chips"><span>Grand Forks</span><span>Fargo</span><span>West Fargo</span><span>East Grand Forks</span><span>Grand Forks AFB</span><span>Red River Valley</span></div></div></div>
 <div class="corp rv"><span class="k">Corporate · Toll-free</span><a href="tel:+18889099718">(888) 909-9718</a><a class="btn ghost sm" href="mailto:info@plexmanagement.com">info@plexmanagement.com</a></div></div></section>'''
 
-body+=f'''<section class="sec tight"><div class="wrap cta-band"><div class="rv"><div class="eyebrow">Start a conversation</div><h2 class="h2" style="margin-top:22px">Own property in Frisco or Grand Forks? <em>Let’s compare your options.</em></h2></div>
+body+=f'''<section class="sec tight"><div class="wrap cta-band"><div class="rv"><div class="eyebrow">Start a conversation</div><h2 class="h2" style="margin-top:22px">Own property in North Texas or North Dakota? <em>Let’s compare your options.</em></h2></div>
 <div class="actions rv d1">{btn('real-estate.html#intake','Get a 3-Option Review','dark')}{btn('development.html#submit','Submit a site','dark')}</div></div></section>'''
 page('index.html','Plex Companies | Vertically Integrated Real Estate, Frisco TX & Grand Forks ND','One accountable team across property management, brokerage, contracting, and development in Frisco / North Texas and Grand Forks, ND.','Companies',('real-estate.html#intake','Owner Review'),body)
 
@@ -373,4 +373,6 @@ page('development.html','Plex Development | Ground-Up, Value-Add & Build-to-Hold
 
 GD.build(shell)
 MK.build(shell,logo_img)
+import presence as PR
+PR.build(shell,logo_img)
 print('built')
