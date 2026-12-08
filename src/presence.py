@@ -205,11 +205,15 @@ HOSP_VENUES = [
 ]
 HOSP_FAQ = [
  ('Which venues does Plex Hospitality operate?', 'Varsity Ice House and The Loft Bar on Demers Ave in Grand Forks, and Deek’s Pizza in Grand Forks, Fargo, and West Fargo. Every venue keeps its own name and character.'),
+ ('Does Plex Hospitality work with outside operators and partners?', 'Yes. Outside operators, owners, and silent partners can work with Plex Hospitality on consulting, operations support, management partnerships, and Silent Partner OS, the software behind Varsity Ice House and The Loft Bar. Start a conversation and tell us about your venue or idea.'),
+ ('What do consulting and operations support include?', 'Consulting is an operator’s review of your concept, menu, staffing, purchasing, and numbers. Operations support puts working routines in place: pre-shift meetings, scheduling templates, inventory counts and reorder points, and nightly reporting. Scope is agreed in writing before work starts.'),
+ ('What is a management partnership?', 'A working arrangement where Plex Hospitality helps run the day-to-day operation of your bar or restaurant alongside you. Every partnership is scoped case by case, and the structure is agreed in writing before anything starts.'),
+ ('Can I use Silent Partner OS without a partnership?', 'That is the intent. Silent Partner OS is the operating system Plex built for its own venues, and onboarding for outside operators is by request while it opens up. Some capabilities are live at Plex’s venues today and others are marked coming soon on the Silent Partner OS page.'),
  ('Where are the venues, and what are the hours?', 'Addresses, phones, and hours are listed on this page, copied from each venue’s own website. Hours can change, so check the venue’s site before you visit.'),
- ('Is there a Plex Hospitality venue in North Texas?', 'Not today. Plex Hospitality is currently based in North Dakota. In North Texas, Plex Contracting builds restaurant and commercial finish-outs, and Plex Real Estate and Plex Property Management work with owners and tenants on space.'),
+ ('Is there a Plex Hospitality venue in North Texas?', 'Not today. Plex Hospitality’s venues are in North Dakota. Operators in North Texas can still work with Plex Hospitality on consulting, operations support, and Silent Partner OS. Plex Contracting builds restaurant and commercial finish-outs there, and Plex Real Estate and Plex Property Management work with owners and tenants on space.'),
  ('How do I order, reserve, or book catering?', 'Contact the venue directly. Each venue’s website and phone number are on this page. Plex Hospitality does not take guest orders.'),
  ('Can Plex build out my restaurant or bar space?', 'Yes. Plex Contracting handles restaurant and commercial tenant finish-outs in both markets, with a line-by-line budget before you commit. Start with a Scope &amp; Budget Session.'),
- ('Who do I contact about space, partnerships, or something else?', 'Call the Plex office in Grand Forks at (701) 356-9909 or the Frisco office at (469) 224-4515, email info@plexmanagement.com, or start a conversation. Typical response within one business day.'),
+ ('Who do I contact about partnerships, space, or something else?', 'Call the Plex office in Grand Forks at (701) 356-9909 or the Frisco office at (469) 224-4515, email info@plexmanagement.com, or start a conversation. Typical response within one business day.'),
 ]
 
 def _venue_card(v):
@@ -227,11 +231,12 @@ def _venue_card(v):
 def hosp_body():
     aside = ('<aside class="mk-office pr-offices" aria-label="Plex Hospitality at a glance"><p class="g-k">At a glance</p><h2>Based in North Dakota</h2>'
              '<address>Varsity Ice House · Grand Forks<br>The Loft Bar · Grand Forks<br>Deek’s Pizza · Grand Forks, Fargo, West Fargo</address>'
+             '<p class="mk-sub">Operators and partners: <a href="#operators">consulting, operations support, management partnerships, and Silent Partner OS</a>.</p>'
              '<p class="mk-sub">Business inquiries: Grand Forks office <a href="tel:+17013569909">(701) 356-9909</a></p></aside>')
     hero = _hero('Plex Hospitality · North Dakota',
                  'Neighborhood restaurants and bars, run to <em>one standard</em>.',
-                 'Plex Hospitality is the operating company for Plex’s restaurant and bar brands: Varsity Ice House and The Loft Bar on Demers Ave in Grand Forks, and Deek’s Pizza in Grand Forks, Fargo, and West Fargo. Every venue keeps its own name and character. Plex keeps the operation steady behind it.',
-                 btn('#venues', 'Meet the venues') + btn('#contact', 'Talk to the team', 'ghost'), aside)
+                 'Plex Hospitality is the operating company for Plex’s restaurant and bar brands: Varsity Ice House and The Loft Bar on Demers Ave in Grand Forks, and Deek’s Pizza in Grand Forks, Fargo, and West Fargo. Every venue keeps its own name and character. Plex keeps the operation steady behind it, and now works with outside operators and partners too.',
+                 btn('#venues', 'Meet the venues') + btn('#operators', 'For operators and partners', 'ghost'), aside)
     pos = (f'<section class="sec paper pr-bym" id="positioning" aria-labelledby="hp-h"><div class="wrap">'
            f'{head("01", "Where we operate", "A North Dakota operator, <em>with Plex behind it</em>.", "Plex Hospitality runs venues that guests actually visit, on real property, as one part of the Plex cycle.").replace("<h2 ", "<h2 id=\"hp-h\" ")}'
            '<div class="pr-mk-grid">'
@@ -240,7 +245,7 @@ def hosp_body():
            '<p class="pr-office">Grand Forks office · <a href="tel:+17013569909">(701) 356-9909</a></p>'
            f'<div class="pr-mk-cta"><a class="btn dark sm" href="#venues">Meet the venues {ARROW}</a><a class="go" href="north-dakota.html">North Dakota market {ARROW}</a></div></article>'
            '<article class="pr-mk rv d1"><p class="g-k">Market 01 · Headquarters</p><h3>North Texas</h3><p class="pr-who">Restaurant and bar operators, tenants, and owners in Frisco and North Texas.</p>'
-           '<ul><li>There is no Plex Hospitality venue in North Texas today.</li><li>Plex Contracting builds restaurant and commercial tenant finish-outs in North Texas.</li><li>Plex Real Estate and Plex Property Management work with owners and tenants on restaurant and retail space.</li></ul>'
+           '<ul><li>There is no Plex Hospitality venue in North Texas today. Operators here can still work with Plex Hospitality on consulting, operations support, and Silent Partner OS.</li><li>Plex Contracting builds restaurant and commercial tenant finish-outs in North Texas.</li><li>Plex Real Estate and Plex Property Management work with owners and tenants on restaurant and retail space.</li></ul>'
            '<p class="pr-office">Frisco office · <a href="tel:+14692244515">(469) 224-4515</a></p>'
            f'<div class="pr-mk-cta"><a class="btn dark sm" href="contracting.html#bid">Request a finish-out estimate {ARROW}</a><a class="go" href="north-texas.html">North Texas market {ARROW}</a></div></article>'
            '</div></div></section>')
@@ -248,35 +253,53 @@ def hosp_body():
     ven = (f'<section class="sec dark hosp-sec pr-venue-sec" id="venues" data-brand="plex-hospitality" aria-labelledby="hv-h"><div class="wrap">'
            f'{head("02", "The venues", "Three brands. <em>Five locations.</em>", "Each venue has its own site, menu, and team. Start with the venue, and visit its own site for the full menu, specials, and ordering.").replace("<h2 ", "<h2 id=\"hv-h\" ")}'
            f'<div class="pr-venues">{cards}</div><p class="pr-vdisc rv">{VENUE_DISCLAIMER}</p></div></section>')
+
+    track = ''.join(f'<li class="rv d{i}"><a href="#{k}"><b>{n}</b><span>{t}</span></a></li>' for i, (k, n, t) in enumerate([
+        ('varsity-ice-house', 'Varsity Ice House', 'A sports bar on Demers Ave: open until 2am on weekends, with takeout, delivery, and catering.'),
+        ('the-loft-bar', 'The Loft Bar', 'A second-floor bar on Demers Ave with 40+ TVs and free games, open until 2am Thursday to Saturday.'),
+        ('deeks-pizza', 'Deek’s Pizza', 'Three locations across Grand Forks, Fargo, and West Fargo, open daily until 3am.')]))
+    offers = _svc_grid([
+        ('Consulting', 'An operator’s review of your concept, menu, staffing, purchasing, and numbers, from a team that runs bars and restaurants.'),
+        ('Operations support', 'Working routines for your team: pre-shift meetings, scheduling templates, inventory counts and reorder points, and nightly reporting. Built from the routines used at Plex venues.'),
+        ('Management partnerships', 'A working partnership where Plex Hospitality helps run the day-to-day operation of your bar or restaurant. Scoped case by case and agreed in writing first.'),
+        ('Silent Partner OS', 'The operating software behind Varsity Ice House and The Loft Bar: owner dashboards, reviews, digital signage, and pre-shift boards. Use it on its own or alongside a partnership.')])
+    ops = (f'<section class="sec paper pr-ops" id="operators" aria-labelledby="ho-h"><div class="wrap">'
+           f'{head("03", "For operators and partners", "Run a bar or restaurant? <em>Work with operators who do.</em>", "Plex Hospitality is more than the group behind three brands. Outside operators, owners, and silent partners can work with the same team, and the same systems, that keep Varsity Ice House, The Loft Bar, and Deek’s Pizza running.").replace("<h2 ", "<h2 id=\"ho-h\" ")}'
+           f'<p class="g-k pr-ops-k rv">Our track record, in public</p><ul class="pr-track">{track}</ul>'
+           f'{offers}'
+           '<div class="pr-ops-foot rv"><p><b>Who this is for.</b> Independent bar and restaurant operators, owners and silent partners who are not in the building every night, and landlords with food-and-beverage space to fill. Every engagement is scoped in writing before work starts.</p>'
+           f'<div class="cta-row">{btn("#contact", "Talk to Plex Hospitality", "dark")}{btn("silent-partner-os.html", "Explore Silent Partner OS", "outline")}</div></div>'
+           '</div></section>')
     svc = _svc_grid([
         ('One operating standard', 'Shared expectations for service, cleanliness, and safety, so a guest gets the same care at every venue.'),
         ('People and scheduling', 'Hiring, training, and scheduling support so shifts are covered and teams know what is expected.'),
         ('Menu, purchasing, and vendors', 'Menu development and purchasing support, with vendor relationships managed once for the group.'),
         ('Systems and reporting', 'Shared systems and clear reporting, so owners and managers see how each venue is doing.')])
     svc_s = (f'<section class="sec pr-svc" id="services" aria-labelledby="hs-h"><div class="wrap">'
-             f'{head("03", "Behind the venues", "What Plex does <em>behind the scenes</em>.", "Guests see the venue. Plex handles the operating company behind it.").replace("<h2 ", "<h2 id=\"hs-h\" ")}{svc}</div></section>')
-    pl = plan('04', 'How it works', 'Three steps from <em>empty space</em> to open doors.',
-              [('Operators first', 'Plex runs its own restaurants and bars, so planning starts from how a venue actually operates.'),
-               ('Build and operate, one cycle', 'Space, build-out, and operation are handled by Plex companies that already work together.'),
-               ('Local', 'A downtown Grand Forks office and a Frisco office that know their markets.')],
-              [('Find the space', 'Plex Real Estate and Plex Development source and price restaurant and retail space, with the numbers laid out before you commit.'),
-               ('Build it out', 'Plex Contracting prepares a CSI-line budget, levels bids on each major trade, and reports weekly on budget and schedule.'),
-               ('Open and operate', 'Plex Hospitality brings the operating standard: team, menu, systems, and reporting.')],
-              btn('contracting.html#bid', 'Request a finish-out estimate'), btn(START, 'Start a conversation', 'ghost'), dark=True)
+             f'{head("04", "Behind the venues", "What Plex does <em>behind the scenes</em>.", "Guests see the venue. Plex handles the operating company behind it.").replace("<h2 ", "<h2 id=\"hs-h\" ")}{svc}</div></section>')
+    pl = plan('05', 'How it works', 'Four steps from <em>first call</em> to a steadier operation.',
+              [('Operators first', 'Plex runs its own restaurants and bars, so every conversation starts from how a venue actually operates.'),
+               ('Tools we use ourselves', 'Silent Partner OS was built to run Varsity Ice House and The Loft Bar, so what we offer is what we rely on.'),
+               ('Local and connected', 'A downtown Grand Forks office and a Frisco office, plus Plex companies for space and build-outs.')],
+              [('Start a conversation', 'Tell us about your venue or idea: what you run, what is working, and where you want help. Call an office or use the form.'),
+               ('Review the operation', 'We look at the concept, the team, and the numbers with you, then agree on the right scope: consulting, operations support, a management partnership, or Silent Partner OS.'),
+               ('Set it up', 'Routines, schedules, and reporting go in place, with Silent Partner OS onboarding if you choose it. Need space or a build-out? Plex Real Estate and Plex Contracting handle that.'),
+               ('Operate with support', 'Plex Hospitality stays involved at the level you agreed, from periodic reviews to day-to-day management.')],
+              btn(START, 'Start a conversation'), btn('silent-partner-os.html', 'Explore Silent Partner OS', 'ghost'), dark=True)
     fx = cross([
         ('Build it', 'Plex Contracting', 'Restaurant and commercial tenant finish-outs, budgeted line by line and reported weekly.', 'contracting.html#bid', 'Request an estimate'),
         ('Find the space', 'Plex Real Estate', 'Buying or leasing space for a restaurant or bar? Compare your options with an owner-first team.', 'real-estate.html#intake', 'Get a 3-Option Review'),
         ('Plan the project', 'Plex Development', 'Food-and-beverage space is part of many mixed-use projects. Bring a site or a partnership idea.', 'development.html#submit', 'Submit a site'),
         ('Manage the building', 'Plex Property Management', 'Leasing, maintenance, and reporting for the buildings around the venues.', 'property-management.html', 'Explore Property Management')])
-    fq = faq(HOSP_FAQ, 'FAQ', 'Questions guests and partners <em>actually</em> ask.', 'For orders and reservations, contact the venue. For space, partnerships, or finish-outs, talk to the Plex team.')
-    ct = contact_strip('Space, partnerships, or finish-outs? <em>Talk to Plex.</em>', 'Guests: call the venue directly (numbers above). Business inquiries: call the Grand Forks or Frisco office, or start a conversation. Typical response within one business day.', START, 'Start a conversation')
-    return hero + _band('hospitality') + pos + ven + svc_s + pl + fx + fq + ct
+    fq = faq(HOSP_FAQ, 'FAQ', 'Questions guests and partners <em>actually</em> ask.', 'For orders and reservations, contact the venue. For operator partnerships, Silent Partner OS, space, or finish-outs, talk to the Plex team.')
+    ct = contact_strip('Operating a venue, or planning one? <em>Talk to Plex.</em>', 'Guests: call the venue directly (numbers above). Operators and partners: call the Grand Forks or Frisco office, email us, or start a conversation. Typical response within one business day.', START, 'Start a conversation')
+    return hero + _band('hospitality') + pos + ven + ops + svc_s + pl + fx + fq + ct
 
 # --------------------------------------------------------------------------- build
 PM_T = 'Property Management in North Texas & North Dakota | Plex Property Management · Frisco, Grand Forks & Fargo'
 PM_D = 'Residential, multifamily, commercial, and industrial property management from Plex, with offices in Frisco, TX and Grand Forks, ND. Leasing, rent collection, maintenance, and a 24/7 owner portal. Operating since 2018.'
 HO_T = 'Plex Hospitality | Restaurants & Bars in Grand Forks, Fargo & West Fargo, ND'
-HO_D = 'Plex Hospitality is the operating company behind Varsity Ice House, The Loft Bar, and Deek’s Pizza in North Dakota. Venue addresses, phones, and hours, plus restaurant finish-outs through Plex Contracting.'
+HO_D = 'Plex Hospitality is the operating company behind Varsity Ice House, The Loft Bar, and Deek’s Pizza in North Dakota. Venue addresses, phones, and hours, plus consulting, operations support, and partnerships for outside operators, and Silent Partner OS.'
 
 def _venue_ld():
     ld = []
