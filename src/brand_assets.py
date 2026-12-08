@@ -14,7 +14,7 @@ def src(key): return (HKIT if key == 'plex-hospitality' else KIT) / key
 for key in KEYS + ['plex-property-management']:
     shutil.copyfile(src(key) / 'reversed' / f'{key}-horizontal.svg', OUT / f'{key}-horizontal-reversed.svg')
 # favicons: obsidian plate + reversed mark (SVG), plus 32px and 180px PNG touch icons from the kit
-for key in KEYS:
+for key in KEYS + ['plex-property-management']:
     m = (src(key) / 'reversed' / f'{key}-mark.svg').read_text()
     tag = re.match(r'<svg[^>]*>', m).group(0); vb = re.search(r'viewBox="([^"]+)"', tag).group(1)
     inner = re.sub(r'<title>.*?</title>', '', m[len(tag):])
@@ -27,7 +27,7 @@ for key in KEYS:
 shutil.copyfile(KIT / 'plex-companies' / 'reversed' / 'plex-companies-mark.svg', OUT / 'plex-companies-mark-reversed.svg')
 shutil.copyfile(KIT / 'plex-companies' / 'one-color-black' / 'plex-companies-mark.svg', OUT / 'plex-companies-mark-black.svg')
 # Open Graph / social share images (1200x630, brand-package cover style; see brand-package-src/og.py)
-for key in KEYS[:4]:
+for key in KEYS[:4] + ['plex-property-management', 'plex-hospitality']:
     im = Image.open(PKG / key / 'social' / f'{key}-og-1200x630.png').convert('RGB')
     im.save(OUT / f'{key}-og.jpg', quality=90, optimize=True, progressive=True)
 # venue logos: real files, resized only (never redrawn); transparent margin trimmed
