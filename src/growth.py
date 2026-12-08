@@ -120,10 +120,13 @@ PROOF_ITEMS = {
  'real-estate': [('2018', 'Operating since'), ('TX + ND', 'Licensed brokerage in both states'), ('2 offices', 'Frisco, TX (The Star) and Grand Forks, ND')],
  'contracting': [('2018', 'Operating since'), ('2 offices', 'Frisco, TX (The Star) and Grand Forks, ND'), ('1 business day', 'Typical response to every estimate request')],
  'development': [('2018', 'Operating since'), ('2 offices', 'Frisco, TX (The Star) and Grand Forks, ND'), ('1 business day', 'Typical response to every site submission')],
+ 'property-management': [('2018', 'Operating since'), ('4 property types', 'Residential, multifamily, commercial, and industrial'), ('2 offices', 'Frisco, TX (The Star) and Grand Forks, ND'), ('24/7', 'Owner portal for statements, payments, and portfolio oversight')],
+ 'hospitality': [('3 brands', 'Varsity Ice House, The Loft Bar, and Deek’s Pizza'), ('5 locations', 'Grand Forks, Fargo, and West Fargo, ND'), ('Late night', 'Deek’s is open daily until 3am')],
 }
 def proofbar(key):
     items = ''.join(f'<div><dt>{v}</dt><dd>{l}</dd></div>' for v, l in PROOF_ITEMS[key])
-    return f'''<dl class="g-proofbar rv" aria-label="Plex at a glance">{items}</dl>'''
+    n4 = ' n4' if len(PROOF_ITEMS[key]) == 4 else ''
+    return f'''<dl class="g-proofbar{n4} rv" aria-label="Plex at a glance">{items}</dl>'''
 CONTACT_LINES = [('Frisco, TX', 'tel:+14692244515', '(469) 224-4515'), ('Grand Forks, ND', 'tel:+17013569909', '(701) 356-9909'), ('Toll-free', 'tel:+18889099718', '(888) 909-9718')]
 def contact_strip(h2, lede, anchor_href, anchor_text):
     """Published office lines only (plexpropertymanagement.com). No personal lines, no named reps unless verified."""
@@ -132,7 +135,7 @@ def contact_strip(h2, lede, anchor_href, anchor_text):
 <div class="rv d1"><ul class="contact-list">{li}<li><span>Email</span><a href="mailto:info@plexmanagement.com">info@plexmanagement.com</a></li></ul>
 <p class="g-contact-cta"><a class="btn dark sm" href="{anchor_href}">{anchor_text} {ARROW}</a></p></div></div></section>'''
 CYCLE = [('01', 'Real Estate', 'Find and acquire', 'real-estate.html'), ('02', 'Contracting', 'Build out', 'contracting.html'), ('03', 'Development', 'Entitle', 'development.html'),
-         ('04', 'Property Management', 'Run the asset', 'https://plexpropertymanagement.com'), ('05', 'Hospitality', 'Operate venues', 'index.html#hospitality')]
+         ('04', 'Property Management', 'Run the asset', 'property-management.html'), ('05', 'Hospitality', 'Operate venues', 'hospitality.html')]
 def cycle_strip(intro='Plex’s five companies work as one cycle, so the plan you make for one asset carries through every step.'):
     li = ''.join(f'<li{" class=hosp" if n == "05" else ""}><a href="{h}"{" rel=\"noopener\"" if h.startswith("http") else ""}><span class="n">{n}</span><b>{t}</b><span class="d">{d}</span></a></li>' for n, t, d, h in CYCLE)
     return f'''<div class="g-cycle" role="group" aria-label="The Plex cycle"><p class="g-k">The Plex cycle</p><p>{intro}</p><ol>{li}</ol>
@@ -153,9 +156,9 @@ def cross(items, h2='One platform. <em>Every</em> next step.'):
                 for k, t, p, href, cta in items)
     return f'''<section class="sec paper g-cross" id="flywheel-next"><div class="wrap">{head("↻", "The Plex flywheel", h2, "Each company feeds the next. When your goal changes, you don’t have to start over with a new company.")}
 <div class="g-x-grid{' g4' if len(items) > 3 else ''}">{c}</div></div></section>'''
-def faq(items, idx='FAQ'):
+def faq(items, idx='FAQ', h2='Questions owners <em>actually</em> ask.', lede='If yours isn’t here, ask it in your review. Fee and structure questions are always covered in writing before you commit.'):
     d = ''.join(f'<details class="g-q rv"><summary><span>{q}</span><i aria-hidden="true"></i></summary><div class="g-a"><p>{a}</p></div></details>' for q, a in items)
-    return f'''<section class="sec g-faq" id="faq"><div class="wrap">{head(idx, "Straight answers", "Questions owners <em>actually</em> ask.", "If yours isn’t here, ask it in your review. Fee and structure questions are always covered in writing before you commit.")}
+    return f'''<section class="sec g-faq" id="faq"><div class="wrap">{head(idx, "Straight answers", h2, lede)}
 <div class="g-faq-list">{d}</div></div></section>'''
 def faq_ld(items):
     import re
@@ -169,11 +172,11 @@ AREAS = [{'@type': 'City', 'name': n} for n in ['Frisco, TX', 'Plano, TX', 'Pros
 ORG = {'@type': 'Organization', '@id': BASE_URL + '#org', 'name': 'Plex Companies', 'url': BASE_URL, 'foundingDate': '2018',
        'email': 'info@plexmanagement.com', 'telephone': '+1-888-909-9718', 'address': [FRISCO, GF], 'areaServed': AREAS,
        'logo': BASE_URL + 'assets/brand/plex-companies-favicon-180.png',
-       'subOrganization': [{'@type': 'Organization', 'name': 'Plex Property Management', 'url': 'https://plexpropertymanagement.com'},
+       'subOrganization': [{'@type': 'Organization', 'name': 'Plex Property Management', 'url': BASE_URL + 'property-management.html', 'sameAs': ['https://plexpropertymanagement.com']},
                            {'@type': 'RealEstateAgent', 'name': 'Plex Real Estate', 'url': BASE_URL + 'real-estate.html'},
                            {'@type': 'GeneralContractor', 'name': 'Plex Contracting', 'url': BASE_URL + 'contracting.html'},
                            {'@type': 'Organization', 'name': 'Plex Development', 'url': BASE_URL + 'development.html'},
-                           {'@type': 'Organization', 'name': 'Plex Hospitality', 'url': BASE_URL + 'index.html#hospitality'}]}
+                           {'@type': 'Organization', 'name': 'Plex Hospitality', 'url': BASE_URL + 'hospitality.html'}]}
 def offices(typ, name, url, desc):
     return [{'@type': typ, 'name': f'{name} — {city}', 'url': url, 'description': desc, 'telephone': tel, 'email': 'info@plexmanagement.com',
              'address': addr, 'areaServed': AREAS, 'parentOrganization': {'@id': BASE_URL + '#org'}}

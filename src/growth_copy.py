@@ -3,8 +3,11 @@ vertically integrated PM + brokerage + contracting + development. No invented st
 from growth import *
 import growth as G
 import markets as MK
+import presence as PR
 
-PM_URL = 'https://plexpropertymanagement.com'
+PM_URL = 'https://plexpropertymanagement.com'   # external site (linked from the Property Management page)
+PM_PAGE = 'property-management.html'
+HOSP_PAGE = 'hospitality.html'
 MAGNETS = {
  'owner-playbook': {'title': 'The Owner’s 3-Option Playbook', 'url': 'guides/owner-3-option-playbook.html', 'next': 'real-estate.html#intake',
    'desc': 'Sell, take cash, or hold: a clear framework for comparing all three paths on your property, with a fill-in worksheet and the questions to ask any advisor.'},
@@ -21,14 +24,14 @@ TH_NUR = ('Thanks. You’re all set.', 'Since you’re early in the process, we�
 TIME = lambda: [('ASAP (under 30 days)', 40), ('1–3 months', 25), ('3–6 months', 10), ('Just exploring', 0)]
 
 META = {
- 'index.html': ('Plex Companies | Property Management, Brokerage, Construction & Development · Frisco, DFW & Grand Forks ND',
-   'One accountable team for the whole life of your real estate: property management, brokerage, contracting, and development in Frisco, DFW, and Grand Forks, ND. Operating since 2018.', 'hero-companies'),
- 'real-estate.html': ('Sell, Get a Cash Offer, or Rent It Out? | Plex Real Estate · Frisco, DFW & Grand Forks ND',
-   'Owner-first brokerage in Frisco, DFW, and Grand Forks, ND. Compare a retail sale, an as-is cash offer, and a hold-and-manage plan side by side in one 3-Option Owner Wealth Review.', 'hero-real-estate'),
- 'contracting.html': ('Commercial Finish-Out, Custom Home & Rehab Contractor | Plex Contracting · Frisco, DFW & Grand Forks ND',
-   'Restaurant and commercial tenant finish-outs, custom homes, rehabs, and CapEx in Frisco, DFW, and Grand Forks, ND, with CSI-line budgets, leveled bids, and lender-ready draw schedules.', 'hero-contracting'),
- 'development.html': ('Real Estate Development & Land Partners | Plex Development · DFW & Grand Forks ND',
-   'Ground-up and value-add residential and commercial development in North Texas and Grand Forks, ND, underwritten on real Plex rents and costs. Submit a site or join the capital partner list.', 'hero-development'),
+ 'index.html': ('Plex Companies | Property Management, Brokerage, Construction & Development · North Texas & North Dakota',
+   'One accountable team for the whole life of your real estate: property management, brokerage, contracting, and development in Frisco and North Texas, and in Grand Forks, Fargo, and West Fargo, ND. Operating since 2018.', 'hero-companies'),
+ 'real-estate.html': ('Sell, Get a Cash Offer, or Rent It Out? | Plex Real Estate · North Texas & North Dakota',
+   'Owner-first brokerage in Frisco, North Texas, Grand Forks, Fargo, and West Fargo. Compare a retail sale, an as-is cash offer, and a hold-and-manage plan side by side in one 3-Option Owner Wealth Review.', 'hero-real-estate'),
+ 'contracting.html': ('Commercial Finish-Out, Custom Home & Rehab Contractor | Plex Contracting · North Texas & North Dakota',
+   'Restaurant and commercial tenant finish-outs, custom homes, rehabs, and CapEx in North Texas and North Dakota, with CSI-line budgets, leveled bids, and lender-ready draw schedules.', 'hero-contracting'),
+ 'development.html': ('Real Estate Development & Land Partners | Plex Development · North Texas & North Dakota',
+   'Ground-up and value-add residential and commercial development in North Texas and North Dakota, underwritten on real Plex rents and costs. Submit a site or join the capital partner list.', 'hero-development'),
 }
 
 # ============================================================== INDEX
@@ -59,8 +62,8 @@ def index_enhance(b):
     loop = [('01', 'Find &amp; acquire', 'Plex Real Estate', 'Owner-first brokerage sources and prices deals on real rent data.', 'real-estate.html'),
             ('02', 'Build out', 'Plex Contracting', 'CSI-line budgets turn acquisitions into rent-ready, durable assets.', 'contracting.html'),
             ('03', 'Entitle', 'Plex Development', 'New projects underwritten on our own rents and costs, then held and managed.', 'development.html'),
-            ('04', 'Run the asset', 'Plex Property Management', 'The cash-flow anchor: leasing, operations, and the data behind every decision.', PM_URL),
-            ('05', 'Operate venues', 'Plex Hospitality', 'Restaurant and bar venues on real property. Proof that we run real businesses, not just buildings.', 'index.html#hospitality')]
+            ('04', 'Run the asset', 'Plex Property Management', 'The cash-flow anchor: leasing, operations, and the data behind every decision.', PM_PAGE),
+            ('05', 'Operate venues', 'Plex Hospitality', 'Restaurant and bar venues on real property. Proof that we run real businesses, not just buildings.', HOSP_PAGE)]
     li = ''.join(f'<li class="rv d{i}"><a href="{h}"{" rel=\"noopener\"" if h.startswith("http") else ""}><span class="g-n">{n}</span><h3>{t}</h3><span class="via">{v}</span><p>{p}</p></a></li>' for i, (n, t, v, p, h) in enumerate(loop))
     fly = f'''<section class="sec paper g-loop" id="plex-flywheel"><div class="wrap">{head("§", "The Plex Flywheel", "Acquire. Build. Entitle. Manage. Operate. <em>Repeat.</em>", "Each turn of the flywheel makes the next decision better informed. Plex Property Management is the anchor: real rents and real operating costs feed every valuation, budget, and pro forma. Plex Hospitality is the operating arm, where we run real businesses on real property.")}
 <ol class="g-loop-list">{li}</ol><p class="g-loop-back"><span aria-hidden="true">↻</span> Stabilized assets, operating venues, and owner relationships cycle back to Plex Real Estate, and the flywheel turns again.</p></div></section>'''
@@ -153,11 +156,11 @@ def re_enhance(b):
          'after': f'<p class="g-after">While you wait: {mbtn("rent-vs-sell", "Get the rent-vs-sell report", "outline sm", "thanks")}</p>'})
     b = replace_form(b, 're-intake', form)
     b = insert_after_section(b, 'id="intake"', cross([
-        ('Hold instead', 'Plex Property Management', 'Keeping the property? Plex PM leases and operates it, and it’s the cash-flow anchor of the platform.', PM_URL, 'Visit Plex PM'),
+        ('Hold instead', 'Plex Property Management', 'Keeping the property? Plex PM leases and operates it, and it’s the cash-flow anchor of the platform.', PM_PAGE, 'Explore Property Management'),
         ('Fix before you decide', 'Plex Contracting', 'Selling or renting after repairs? Get a CSI-line budget before you choose a path.', 'contracting.html#bid', 'Book a scope session'),
         ('Land or a tired site', 'Plex Development', 'Own land or an underused site? See whether it pencils as a new project.', 'development.html#submit', 'Submit a site'),
-        ('Restaurant &amp; retail space', 'Plex Hospitality', 'Buying or leasing space for a restaurant or bar? Meet the operating company behind our venues.', 'index.html#hospitality', 'Meet the venues')]) + faq(RE_FAQ))
-    b = MK.add_block(b, 're')
+        ('Restaurant &amp; retail space', 'Plex Hospitality', 'Buying or leasing space for a restaurant or bar? Meet the operating company behind our venues.', HOSP_PAGE, 'Meet the venues')]) + faq(RE_FAQ))
+    b = PR.add_market_section(b, 're')
     return b
 
 # ============================================================== CONTRACTING
@@ -167,7 +170,7 @@ CON_FAQ = [
  ('How do you handle change orders?', 'Changes are priced and approved in writing before the work happens, and each one appears as its own line in the budget-to-actual report, so you can see every change and its cost.'),
  ('Why hire a contractor that also manages property?', 'Because we live with what we build. Plex Property Management handles the turns, tenant calls, and maintenance afterward, so we specify durable finishes and systems that make sense to operate.'),
  ('Do you work with lenders?', 'Yes. Budgets and draw schedules are set up so a lender can follow them, with draws tied to completed work.'),
- ('What projects do you take on?', 'Restaurant and commercial tenant finish-outs, residential custom new builds, rehabs, and portfolio CapEx and turns in North Texas and the Grand Forks region.'),
+ ('What projects do you take on?', 'Restaurant and commercial tenant finish-outs, residential custom new builds, rehabs, and portfolio CapEx and turns in North Texas and North Dakota (Grand Forks, Fargo, and West Fargo).'),
 ]
 def con_enhance(b):
     b = replace_hero(b, 'Open on schedule, with a budget you can <em>see</em>, line by line.',
@@ -206,18 +209,18 @@ def con_enhance(b):
          'after': f'<p class="g-after">While you wait: {mbtn("rehab-checklist", "Get the budget checklist", "outline sm", "thanks")}</p>'})
     b = replace_form(b, 'con-bid', form)
     b = insert_after_section(b, 'id="bid"', contact_strip('Prefer to talk it through?', 'Call or email the Plex team about your scope. Published office lines, answered by the Plex team, with a typical response within one business day.', '#bid', 'Request an estimate') + cross([
-        ('After the build', 'Plex Property Management', 'Finished a rental? Lease and manage it with the team that built it.', PM_URL, 'Visit Plex PM'),
+        ('After the build', 'Plex Property Management', 'Finished a rental? Lease and manage it with the team that built it.', PM_PAGE, 'Explore Property Management'),
         ('Before you renovate', 'Plex Real Estate', 'Thinking about selling instead? Compare all three owner paths first.', 'real-estate.html#intake', 'Get a 3-Option Review'),
         ('Bigger than a renovation', 'Plex Development', 'Land, a pad site, or a ground-up idea? Bring it to Plex Development.', 'development.html#submit', 'Submit a site'),
-        ('Restaurant &amp; bar venues', 'Plex Hospitality', 'See the restaurant and bar venues Plex operates, the kind of space our finish-out work builds.', 'index.html#hospitality', 'Meet the venues')]) + faq(CON_FAQ))
-    b = MK.add_block(b, 'con')
+        ('Restaurant &amp; bar venues', 'Plex Hospitality', 'See the restaurant and bar venues Plex operates, the kind of space our finish-out work builds.', HOSP_PAGE, 'Meet the venues')]) + faq(CON_FAQ))
+    b = PR.add_market_section(b, 'con')
     return b
 
 # ============================================================== DEVELOPMENT
 DISCLAIMER = ('Indication of interest only. Nothing on this site is an offer to sell, or a solicitation of an offer to buy, any security. '
               'Any offering will be made only through definitive offering documents to eligible investors and may be limited to accredited investors.')
 DEV_FAQ = [
- ('What kinds of sites are you looking for?', 'Residential and commercial sites in North Texas and the Grand Forks region where the numbers work on real rents and real costs. Our site criteria guide explains what we evaluate.'),
+ ('What kinds of sites are you looking for?', 'Residential and commercial sites in North Texas and North Dakota where the numbers work on real rents and real costs. Our site criteria guide explains what we evaluate.'),
  ('I own land. Will you retrade me after we agree on terms?', 'Our aim is to underwrite on real numbers before we make an offer, so the price we discuss reflects what we actually know. Diligence items and contingencies are spelled out up front, in writing.'),
  ('How do capital partners participate?', 'Joining the capital partner list is an indication of interest only. When a project is available, eligible partners receive offering documents directly. Nothing on this site is an offer to sell securities.'),
  ('Why does it matter that Plex manages what it builds?', 'Because the team that underwrites the rents has to collect them. That accountability keeps assumptions honest from the first pro forma through stabilization.'),
@@ -244,7 +247,7 @@ def dev_enhance(b):
         [('Real inputs', 'Underwriting starts from Plex PM rents and Plex Contracting costs.'),
          ('One team, site to hold', 'Sourcing, entitlement, construction, lease-up, and management under one roof.'),
          ('Built to hold', 'A long-term ownership bias keeps decisions aligned with partners.'),
-         ('Since 2018', 'Operating in North Texas and the Grand Forks region.')],
+         ('Since 2018', 'Operating in North Texas and North Dakota (Grand Forks, Fargo, and West Fargo).')],
         [('Submit the site or your interest', 'Share a site, a parcel, or your capital partner interest in a few minutes.'),
          ('Get a straight answer', 'We review against our site criteria and tell you whether it fits, and why.'),
          ('Build and hold together', 'Entitlement, construction, lease-up, and long-term management by one accountable team.')],
@@ -282,17 +285,17 @@ def dev_enhance(b):
 <ul class="g-ticks"><li>An indication of interest, not a commitment</li><li>Offering documents are shared only with eligible investors</li><li>North Texas and Grand Forks region</li></ul></div>{cform}</div></section>'''
     b = insert_after_section(b, 'id="submit"', capital + contact_strip('Prefer to start with a call?', 'Call or email the Plex team about a site or a partnership. Published office lines, with a typical response within one business day.', '#submit', 'Submit a site') + cross([
         ('Cost discipline', 'Plex Contracting', 'Every pro forma starts from Plex Contracting CSI-line costs.', 'contracting.html#bid', 'Book a scope session'),
-        ('Lease-up &amp; hold', 'Plex Property Management', 'Lease-up and long-term operations by the cash-flow anchor of the platform.', PM_URL, 'Visit Plex PM'),
+        ('Lease-up &amp; hold', 'Plex Property Management', 'Lease-up and long-term operations by the cash-flow anchor of the platform.', PM_PAGE, 'Explore Property Management'),
         ('Sourcing &amp; exits', 'Plex Real Estate', 'Sites and exits sourced through owner relationships at Plex Real Estate.', 'real-estate.html#intake', 'Get a 3-Option Review'),
-        ('Venues in the mix', 'Plex Hospitality', 'Food-and-beverage space is part of many mixed-use projects. See how Plex runs its own restaurant and bar venues.', 'index.html#hospitality', 'Meet the venues')]) + faq(DEV_FAQ))
-    b = MK.add_block(b, 'dev')
+        ('Venues in the mix', 'Plex Hospitality', 'Food-and-beverage space is part of many mixed-use projects. See how Plex runs its own restaurant and bar venues.', HOSP_PAGE, 'Meet the venues')]) + faq(DEV_FAQ))
+    b = PR.add_market_section(b, 'dev')
     return b
 
 PAGES = {
  'index.html': dict(enh=index_enhance, faq=IDX_FAQ, ld=lambda: [ORG], magnet='owner-playbook', toast='Compare selling, a cash offer, and holding on one page.',
     sticky=(('#start', 'Start here'), ('#router', 'Find your path')), tool=''),
  'real-estate.html': dict(enh=re_enhance, faq=RE_FAQ, ld=lambda: [ORG] + offices('RealEstateAgent', 'Plex Real Estate', BASE_URL + 'real-estate.html', 'Owner-first brokerage: retail sale, as-is cash offer, or hold and manage. ND Firm #2864.'),
-    magnet='rent-vs-sell', toast='Renting vs. selling in Frisco or Grand Forks? Get the owner worksheet.', sticky=(('#intake', 'Get my 3-Option Review'), ('#studio', 'Run numbers')), tool='re-studio'),
+    magnet='rent-vs-sell', toast='Renting vs. selling in North Texas or North Dakota? Get the owner worksheet.', sticky=(('#intake', 'Get my 3-Option Review'), ('#studio', 'Run numbers')), tool='re-studio'),
  'contracting.html': dict(enh=con_enhance, faq=CON_FAQ, ld=lambda: [ORG] + offices('GeneralContractor', 'Plex Contracting', BASE_URL + 'contracting.html', 'Tenant finish-outs, custom homes, rehabs, and CapEx with CSI-line budgets.'),
     magnet='rehab-checklist', toast='Planning a finish-out or rehab? Get the CSI budget checklist.', sticky=(('#bid', 'Book a scope session'), ('#estimator', 'Estimate')), tool='con-estimator'),
  'development.html': dict(enh=dev_enhance, faq=DEV_FAQ, ld=lambda: [ORG, {'@type': 'Organization', 'name': 'Plex Development', 'url': BASE_URL + 'development.html', 'parentOrganization': {'@id': BASE_URL + '#org'}, 'areaServed': AREAS, 'address': [FRISCO, GF]}],
