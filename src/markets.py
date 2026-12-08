@@ -26,7 +26,7 @@ CO = {
  'dev': dict(key='plex-development', name='Plex Development', short='Development', step='Develop and hold', color='#195F02', lt='#2DAA04', href='development.html#submit', cta='Submit a site',
              role='Ground-up, value-add, and build-to-hold projects, with room for land and capital partners.'),
  'hosp': dict(key='plex-hospitality', name='Plex Hospitality', short='Hospitality', step='Operate venues', color='#0E8A83', lt='#2AA89C', href='hospitality.html', cta='Meet the venues',
-             role='The operating company for our restaurant and bar brands. Each venue keeps its own name and character.'),
+             role='The operating company for our restaurant and bar brands, and a partner for outside operators. Each venue keeps its own name and character.'),
 }
 # company -> markets. Evidence per placement is in BRAND-V8-NOTES.md.
 COMPANY_MARKETS = {'re': ['nt', 'nd'], 'pm': ['nt', 'nd'], 'con': ['nt', 'nd'], 'dev': ['nt', 'nd'], 'hosp': ['nd']}
@@ -40,7 +40,7 @@ SERVICES = {
  ('con', 'nd'): ['Restaurant and commercial tenant finish-outs', 'Custom homes, rehabs, and CapEx programs', 'CSI-line budgets before you commit'],
  ('dev', 'nt'): ['Site submissions reviewed against real Plex rent and cost data', 'Land partners and a capital partner list', 'Underwritten with Plex PM rents and Plex Contracting costs'],
  ('dev', 'nd'): ['Site submissions reviewed against real Plex rent and cost data', 'Land partners and a capital partner list', 'Underwritten with Plex PM rents and Plex Contracting costs'],
- ('hosp', 'nd'): ['Restaurant and bar operating company', 'Deek’s Pizza in Grand Forks, Fargo, and West Fargo', 'Varsity Ice House and The Loft on Demers Ave in Grand Forks'],
+ ('hosp', 'nd'): ['Restaurant and bar operating company', 'Deek’s Pizza in Grand Forks, Fargo, and West Fargo', 'Varsity Ice House and The Loft on Demers Ave in Grand Forks', 'Consulting, operations support, and partnerships for outside operators'],
 }
 
 MARKETS = {
@@ -138,7 +138,7 @@ def hub(mk, logo_img):
     if len(here)==5:
         co_lede='Five companies, one cycle: find it, hold it, build it, develop it, and operate it. Each card links to the right next step.'
     else:
-        co_lede='Real Estate, Property Management, Contracting, and Development, from the local office. Plex Hospitality is currently based in North Dakota. Each card links to the right next step.'
+        co_lede='Real Estate, Property Management, Contracting, and Development, from the local office. Plex Hospitality is currently based in North Dakota and works with outside operators in North Texas. Each card links to the right next step.'
     comp = (f'<section class="sec paper mk-companies" id="companies" aria-labelledby="mkco-h"><div class="wrap">'
             f'{head("01", "Plex in " + m["name"], "Who serves " + m["name"] + ".", co_lede).replace("<h2 ", "<h2 id=\"mkco-h\" ")}'
             f'<div class="mk-co-grid">{cards}</div></div></section>')
@@ -148,11 +148,11 @@ def hub(mk, logo_img):
         ven = (f'<section class="sec dark hosp-sec mk-venues" id="venues" data-brand="plex-hospitality" aria-labelledby="mkv-h"><div class="wrap">'
                f'{head("03", "Plex Hospitality", "Venues in " + m["name"] + ".", "Every venue keeps its own name and character. Plex keeps the operation steady behind it. " + m["venue_note"]).replace("<h2 ", "<h2 id=\"mkv-h\" ")}'
                f'<ul class="venues mk-venues-list rv" aria-label="Plex Hospitality venues in {m["name"]}">{venues}</ul>'
-               f'<div class="cta-row mk-hosp-cta">{btn("hospitality.html", "Venue details, hours and contact")}</div></div></section>')
+               f'<div class="cta-row mk-hosp-cta">{btn("hospitality.html", "Venue details, hours and contact")}{btn("hospitality.html#operators", "For operators and partners", "ghost")}</div></div></section>')
     else:
         ven = (f'<section class="sec dark hosp-sec mk-venues" id="venues" data-brand="plex-hospitality" aria-labelledby="mkv-h"><div class="wrap mk-hosp-empty">'
-               f'{head("03", "Plex Hospitality", "Hospitality is currently based in <em>North Dakota</em>.", "Plex Hospitality’s restaurant and bar venues are in North Dakota. There is no current Plex Hospitality venue in North Texas.").replace("<h2 ", "<h2 id=\"mkv-h\" ")}'
-               f'<div class="cta-row">{btn("north-dakota.html#venues", "See venues in North Dakota")}{btn("hospitality.html", "About Plex Hospitality", "ghost")}</div></div></section>')
+               f'{head("03", "Plex Hospitality", "Hospitality is currently based in <em>North Dakota</em>.", "Plex Hospitality’s restaurant and bar venues are in North Dakota. There is no current Plex Hospitality venue in North Texas, but operators here can work with Plex Hospitality on consulting, operations support, management partnerships, and Silent Partner OS.").replace("<h2 ", "<h2 id=\"mkv-h\" ")}'
+               f'<div class="cta-row">{btn("north-dakota.html#venues", "See venues in North Dakota")}{btn("hospitality.html#operators", "For operators and partners", "ghost")}{btn("silent-partner-os.html", "Silent Partner OS", "ghost")}</div></div></section>')
     legal_s = (f'<section class="sec tight mk-legal" id="licensing" aria-labelledby="mkl-h"><div class="wrap"><div class="mk-legal-in rv"><p class="eyebrow">Licensing</p>'
                f'<h2 class="h3" id="mkl-h">{legal_h}</h2><div class="mk-legal-body">{legal}</div></div></div></section>')
     contact = (f'<section class="sec dark mk-contact" id="hub-contact" aria-labelledby="mkct-h"><div class="wrap mk-contact-in"><div class="rv"><p class="eyebrow">Talk to the local team</p>'
@@ -286,4 +286,5 @@ CSS = '''
 
 # v10: the presence layer CSS rides along in the same generated block (see apply_css.py)
 from presence_css import CSS as _PRESENCE_CSS
-CSS = CSS + _PRESENCE_CSS
+from spos_css import CSS as _SPOS_CSS
+CSS = CSS + _PRESENCE_CSS + _SPOS_CSS

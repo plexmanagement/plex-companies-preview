@@ -121,7 +121,8 @@ PROOF_ITEMS = {
  'contracting': [('2018', 'Operating since'), ('2 offices', 'Frisco, TX (The Star) and Grand Forks, ND'), ('1 business day', 'Typical response to every estimate request')],
  'development': [('2018', 'Operating since'), ('2 offices', 'Frisco, TX (The Star) and Grand Forks, ND'), ('1 business day', 'Typical response to every site submission')],
  'property-management': [('2018', 'Operating since'), ('4 property types', 'Residential, multifamily, commercial, and industrial'), ('2 offices', 'Frisco, TX (The Star) and Grand Forks, ND'), ('24/7', 'Owner portal for statements, payments, and portfolio oversight')],
- 'hospitality': [('3 brands', 'Varsity Ice House, The Loft Bar, and Deek’s Pizza'), ('5 locations', 'Grand Forks, Fargo, and West Fargo, ND'), ('Late night', 'Deek’s is open daily until 3am')],
+ 'spos': [('2 venues', 'Varsity Ice House and The Loft Bar run on it today'), ('3 tools', 'Connects to Toast, xtraCHEF, and QuickBooks'), ('Daily', 'Night reports are drafted after each close')],
+ 'hospitality': [('3 brands', 'Varsity Ice House, The Loft Bar, and Deek’s Pizza'), ('5 locations', 'Grand Forks, Fargo, and West Fargo, ND'), ('Late night', 'Deek’s is open daily until 3am'), ('2 venues', 'Varsity Ice House and The Loft Bar run on Silent Partner OS')],
 }
 def proofbar(key):
     items = ''.join(f'<div><dt>{v}</dt><dd>{l}</dd></div>' for v, l in PROOF_ITEMS[key])

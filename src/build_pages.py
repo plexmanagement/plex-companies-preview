@@ -31,6 +31,12 @@ def header(cur,sub,cta,home=None):
     mk=''.join(f'<li><a href="{m["path"]}"{" aria-current=\"page\"" if m["path"]==cur else ""}>{m["name"]}</a></li>' for m in MK.MARKETS.values())
     mkli=f'<li class="has-sub"><a href="index.html#markets-choose"{" aria-current=\"true\"" if cur in [m["path"] for m in MK.MARKETS.values()] else ""}>Markets</a><ul class="sub" aria-label="Markets">{mk}</ul></li>'
     links=links.replace('</li>','</li>'+mkli,1)
+    # v11: Hospitality carries a small dropdown (venues, operators, Silent Partner OS) so the 8th link never crowds the CTA
+    _ho=f'<li><a href="hospitality.html"{" aria-current=\"page\"" if cur=="hospitality.html" else ""}>Hospitality</a></li>'
+    assert _ho in links
+    _hs=[('hospitality.html','Venues'),('hospitality.html#operators','Operators and partners'),('silent-partner-os.html','Silent Partner OS')]
+    _hsub=''.join(f'<li><a href="{h}"{" aria-current=\"page\"" if h==cur else ""}>{t}</a></li>' for h,t in _hs)
+    links=links.replace(_ho,f'<li class="has-sub"><a href="hospitality.html"{" aria-current=\"page\"" if cur=="hospitality.html" else (" aria-current=\"true\"" if cur=="silent-partner-os.html" else "")}>Hospitality</a><ul class="sub" aria-label="Hospitality">{_hsub}</ul></li>',1)
     return f"""<header class="site-header"><div class="wrap nav">{brand(sub,home or cur)}
 <nav aria-label="Primary"><ul class="nav-links" id="nav-links">{links}<li class="nav-cta"><a class="btn sm" href="{cta[0]}" style="opacity:1">{cta[1]}</a></li></ul></nav>
 <button class="menu-btn" aria-label="Menu" aria-expanded="false" aria-controls="nav-links"><span></span></button></div></header>"""
@@ -40,13 +46,13 @@ TRUST='''<section class="trust" aria-labelledby="trust-h"><div class="wrap trust
 <li><img src="assets/brand/small_commercial_R_black_jpg-150x150-1-e1766221740575.jpg" width="98" height="130" alt="REALTOR&reg; logo" loading="lazy" decoding="async"></li>
 <li><img src="assets/brand/ccar-logo.jpg" width="945" height="398" alt="Collin County Association of REALTORS&reg; logo" loading="lazy" decoding="async"></li>
 <li><img src="assets/brand/NDAR_UPPER-CMYK.png" width="1348" height="471" alt="North Dakota Association of REALTORS&reg; logo" loading="lazy" decoding="async"></li></ul></div></section>'''
-FAMILY_STRIP='<nav class="foot-family" aria-label="The Plex family"><h4>The Plex family</h4><ul>'+''.join(f'<li><a href="{h}"{" rel=\"noopener\"" if h.startswith("http") else ""} aria-label="{n}">{logo_img(k,34)}</a></li>' for k,n,h in FAMILY)+'</ul></nav>'
+FAMILY_STRIP='<nav class="foot-family" aria-label="The Plex family"><h4>The Plex family</h4><ul>'+''.join(f'<li><a href="{h}"{" rel=\"noopener\"" if h.startswith("http") else ""} aria-label="{n}">{logo_img(k,34)}</a></li>' for k,n,h in FAMILY)+'<li class="fam-txt"><a href="silent-partner-os.html" aria-label="Silent Partner OS, a Plex product"><span>Silent Partner OS</span><small>A Plex product</small></a></li></ul></nav>'
 def footer(sub):
     return TRUST+f'''<footer class="site-footer"><div class="wrap">
 <div class="foot-top"><p class="display">Find it. Build it.<br><em>Manage it.</em> Hold it.</p>{brand(sub)}</div>
 {FAMILY_STRIP}
 <div class="foot-cols">
-<div><h4>Platform</h4><ul><li><a href="index.html">Plex Companies</a></li><li><a href="property-management.html">Plex Property Management</a></li><li><a href="real-estate.html">Plex Real Estate</a></li><li><a href="contracting.html">Plex Contracting</a></li><li><a href="development.html">Plex Development</a></li><li><a href="hospitality.html">Plex Hospitality</a></li><li><a href="https://guysthatbuy.com" rel="noopener">Guys That Buy</a></li></ul><h4 style="margin-top:22px">Markets</h4><ul><li><a href="north-texas.html">North Texas</a></li><li><a href="north-dakota.html">North Dakota</a></li></ul></div>
+<div><h4>Platform</h4><ul><li><a href="index.html">Plex Companies</a></li><li><a href="property-management.html">Plex Property Management</a></li><li><a href="real-estate.html">Plex Real Estate</a></li><li><a href="contracting.html">Plex Contracting</a></li><li><a href="development.html">Plex Development</a></li><li><a href="hospitality.html">Plex Hospitality</a></li><li><a href="silent-partner-os.html">Silent Partner OS</a></li><li><a href="https://guysthatbuy.com" rel="noopener">Guys That Buy</a></li></ul><h4 style="margin-top:22px">Markets</h4><ul><li><a href="north-texas.html">North Texas</a></li><li><a href="north-dakota.html">North Dakota</a></li></ul></div>
 <div><h4>Frisco / North Texas</h4><address>5 Cowboys Way #300<br>Frisco, TX 75034<br>At The Star<br><a href="tel:+14692244515">(469) 224-4515</a></address><a class="mk-link" href="north-texas.html">North Texas market</a></div>
 <div><h4>Grand Forks, ND</h4><address>510 N Washington St, Suite 4<br>Grand Forks, ND 58203<br><a href="tel:+17013569909">(701) 356-9909</a></address><a class="mk-link" href="north-dakota.html">North Dakota market</a></div>
 <div><h4>Corporate</h4><address><a href="tel:+18889099718">(888) 909-9718</a><br><a href="mailto:info@plexmanagement.com">info@plexmanagement.com</a><br>Serving owners since 2018</address></div>
@@ -60,7 +66,7 @@ def footer(sub):
 import sys as _sys, re as _re
 _sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import growth_copy as GC, growth_docs as GD, site_config as SC, markets as MK
-def _doc(title,desc,sub,cta,body,extra='',robots='',scripts='app.js',bodycls=''):
+def _doc(title,desc,sub,cta,body,extra='',robots='',scripts='app.js',bodycls='',dbrand=''):
     rb=f'<meta name="robots" content="{robots}">' if robots else ''
     sc=''.join(f'<script src="{s}" defer></script>' for s in scripts.split())
     return f'''<!DOCTYPE html>
@@ -69,7 +75,7 @@ def _doc(title,desc,sub,cta,body,extra='',robots='',scripts='app.js',bodycls='')
 <meta property="og:title" content="{title}"><meta property="og:description" content="{desc}"><meta property="og:type" content="website">
 {favicons(sub)}
 {FONTS}<link rel="stylesheet" href="styles.css">{extra}{SC.head_html()}</head>
-<body{bodycls} data-brand="{BRAND_KEY[sub]}"><a class="skip" href="#main">Skip to content</a>
+<body{bodycls} data-brand="{dbrand or BRAND_KEY[sub]}"><a class="skip" href="#main">Skip to content</a>
 {{HEADER}}
 <main id="main">{body}</main>
 {footer(sub)}
@@ -81,10 +87,11 @@ def page(fn,title,desc,sub,cta,body):
     open(D+fn,'w').write(html)
 def _relink(html,prefix):
     return _re.sub(r'(href|src)="(?!https?:|#|mailto:|tel:|data:|/|\.\./)([^"]+)"',lambda m:f'{m.group(1)}="{prefix}{m.group(2)}"',html)
-def shell(path,title,desc,body,robots='noindex, follow',sub='Companies',extra=''):
+def shell(path,title,desc,body,robots='noindex, follow',sub='Companies',extra='',cta=None,scripts='app.js growth.js',dbrand=''):
     depth=path.count('/');prefix='../'*depth
     home={'Companies':'index.html','Real Estate':'real-estate.html','Contracting':'contracting.html','Development':'development.html','Property Management':'property-management.html','Hospitality':'hospitality.html'}[sub]
-    html=_doc(title,desc,sub,('index.html#start','Start here'),body,extra=social(sub,GC.BASE_URL)+extra,robots=robots,scripts='app.js growth.js',bodycls=' class="g-docpage"').replace('{HEADER}',header('',sub,('index.html#start','Start here'),home=home))
+    cta=cta or ('index.html#start','Start here')
+    html=_doc(title,desc,sub,cta,body,extra=social(sub,GC.BASE_URL)+extra,robots=robots,scripts=scripts,bodycls=' class="g-docpage"',dbrand=dbrand).replace('{HEADER}',header('silent-partner-os.html' if path=='silent-partner-os.html' else '',sub,cta,home=home))
     html=_relink(html,prefix)
     os.makedirs(os.path.dirname(D+path),exist_ok=True)
     open(D+path,'w').write(html)
@@ -166,7 +173,7 @@ divs=[('property-management.html','hero-companies-sm','Property Management','Ple
 ('real-estate.html','hero-real-estate-sm','Brokerage','Plex Real Estate','The 3-Option Owner Play: list retail, take a fast as-is cash offer, or keep the asset and cash-flow it.','plexrealestate.com'),
 ('contracting.html','hero-contracting-sm','Construction','Plex Contracting','Restaurant and commercial finish-outs, residential new builds, rehabs, and portfolio CapEx.','plexcontracting.com'),
 ('development.html','hero-development-sm','Development','Plex Development','Ground-up, value-add, and build-to-hold projects underwritten on our own rents and costs.','plexcompanies.com/development'),
-('hospitality.html',None,'Hospitality','Plex Hospitality','The operating company for our restaurant and bar brands. Each venue keeps its own name and character.','Meet the venues')]
+('hospitality.html',None,'Hospitality','Plex Hospitality','The operating company for our restaurant and bar brands, and a partner for outside operators. Each venue keeps its own name and character.','Meet the venues')]
 for i,(h,img,tag,name,p,dom) in enumerate(divs):
     rel=' rel="noopener"' if h.startswith('http') else ''
     ph=f'<img src="assets/img/{img}.jpg" alt="" loading="lazy">' if img else f'<span class="ph-brand">{logo_img("plex-hospitality",72,alt="Plex Hospitality")}</span>'
@@ -178,8 +185,8 @@ VENUES=[('varsity-ice-house','Varsity Ice House',720,224),('the-loft-bar','The L
 body+=f'''<section class="sec dark hosp-sec" id="hospitality" data-brand="plex-hospitality" aria-labelledby="hosp-h"><div class="wrap hosp-grid">
 <div class="rv"><div class="eyebrow">Plex Hospitality</div>{logo_img("plex-hospitality",84,"logo hosp-logo","Plex Hospitality")}
 <h2 class="h2" id="hosp-h">Neighborhood restaurants and bars, run to <em>one standard</em>.</h2>
-<p class="lede">Plex Hospitality is the operating company for our restaurant and bar brands. Every venue keeps its own name and character. Plex keeps the operation steady behind it.</p>
-<div class="cta-row">{btn('hospitality.html','Meet the venues')}{btn('north-dakota.html#venues','Find a venue near you','ghost')}</div></div>
+<p class="lede">Plex Hospitality is the operating company for our restaurant and bar brands. Every venue keeps its own name and character. Plex keeps the operation steady behind it. Outside operators and partners can work with the same team and tools: consulting, operations support, management partnerships, and <a class="link" href="silent-partner-os.html">Silent Partner OS</a>.</p>
+<div class="cta-row">{btn('hospitality.html','Meet the venues')}{btn('hospitality.html#operators','Operators and partners','ghost')}</div></div>
 <ul class="venues rv d1" aria-label="Plex Hospitality venues">'''
 for k,n,w,h in VENUES:
     body+=f'<li><span class="plate"><img src="assets/brand/venues/{k}.png" alt="{n} logo" width="{w}" height="{h}" loading="lazy"></span><span class="vn">{n}<small>{VCITY[k]}</small></span></li>'
@@ -375,4 +382,6 @@ GD.build(shell)
 MK.build(shell,logo_img)
 import presence as PR
 PR.build(shell,logo_img)
+import spos as SP
+SP.build(shell)
 print('built')
