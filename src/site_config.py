@@ -55,12 +55,12 @@ ALLOW_INDEXING = False
 HUBSPOT_PORTAL_ID = '244677561'
 HUBSPOT_REGION = 'na2'
 HUBSPOT_FORM_GUIDS = {
-    'companies-contact': '',
-    'real-estate': '',
-    'contracting': '',
-    'development': '',
+    'companies-contact': '3545d54a-13c3-4fe5-8524-cc9ce946d798',
+    'real-estate': '5f3695a3-3577-4830-b669-434bf438a382',
+    'contracting': '3d6ebb54-3422-46b1-b724-08d32e0b588a',
+    'development': 'f29d5bc6-97d0-4909-befb-7032eb33304f',
     'hospitality': '',
-    'guides-download': '',
+    'guides-download': '880250ba-a27a-4292-b873-dbd9bd019953',
     'silent-partner-os': '',
 }
 # form id on the page -> GUID slot. No property-management key.
@@ -79,7 +79,7 @@ FORM_SLOTS = {
 }
 
 GA4_MEASUREMENT_ID = 'G-ET0MP28638'
-GA4_ENABLED = False
+GA4_ENABLED = True
 
 # Public URL paths. Keys are the logical page ids the generators still use.
 ROUTES = {
