@@ -8,10 +8,7 @@
   var steps=[].slice.call(form.querySelectorAll('.sp-step')),bar=form.querySelector('.g-bar'),barI=bar.querySelector('i'),count=form.querySelector('.g-count');
   var names=[].slice.call(form.querySelectorAll('.sp-names li'));
   var back=form.querySelector('[data-back]'),next=form.querySelector('[data-next]'),submit=form.querySelector('[data-submit]');
-  var cfg={endpoint:''};try{cfg=JSON.parse(document.getElementById('spos-config').textContent)||cfg}catch(e){}
-  var live=!!cfg.endpoint,cur=0,sending=false,started=false;
-  [].forEach.call(root.querySelectorAll('[data-preview]'),function(n){n.hidden=live});
-  [].forEach.call(root.querySelectorAll('[data-live]'),function(n){n.hidden=!live});
+  var cur=0,sending=false,started=false;
   function $(s,c){return (c||form).querySelector(s)}
   function val(name){var el=form.elements[name];return el&&el.value?String(el.value).trim():''}
   function checked(name){return [].slice.call(form.querySelectorAll('input[name="'+name+'"]:checked')).map(function(i){return i.value})}
@@ -75,17 +72,17 @@
   }
   form.addEventListener('submit',function(e){
     e.preventDefault(); if(sending) return;
-    if(val('company_website')) { return } /* honeypot: silently ignore bots */
+    if(val('company_website')) { return }
     for(var i=0;i<steps.length;i++){ if(!validate(i)){ show(i,false); return } }
+    if(!window.PlexLeads){ fail.hidden=false; return }
     var p=payload();
-    if(!live){ finish(p); return }            /* PREVIEW MODE: nothing leaves the browser */
     sending=true; submit.disabled=true; submit.textContent='Sending\u2026';
-    fetch(cfg.endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(p)})
-      .then(function(r){ if(!r.ok) throw new Error('bad status'); finish(p) })
-      .catch(function(){ form.hidden=true; fail.hidden=false; fail.focus&&fail.setAttribute('tabindex','-1'); fail.focus() })
-      .then(function(){ sending=false; submit.disabled=false; submit.innerHTML='Send my answers' });
+    fail.hidden=true;
+    window.PlexLeads.submit(form,{formId:'spos-form',brand:'silent-partner-os',offer:'Silent Partner OS onboarding'})
+      .then(function(res){ if(!res||res.ignored) return; finish(p) })
+      .catch(function(){ fail.hidden=false; fail.setAttribute('tabindex','-1'); fail.focus() })
+      .then(function(){ sending=false; submit.disabled=false; submit.textContent='Send my answers' });
   });
-  fail.querySelector('[data-retry]').addEventListener('click',function(){ fail.hidden=true; form.hidden=false; show(steps.length-1,true) });
   root.querySelector('[data-restart]').addEventListener('click',function(){ form.reset(); steps.forEach(function(s){[].forEach.call(s.querySelectorAll('.invalid'),function(f){setErr(f,false)})}); done.hidden=true; form.hidden=false; root.classList.remove('sent'); started=false; show(0,true) });
   show(0,false);
 })();

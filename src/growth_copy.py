@@ -294,11 +294,11 @@ def dev_enhance(b):
 PAGES = {
  'index.html': dict(enh=index_enhance, faq=IDX_FAQ, ld=lambda: [ORG], magnet='owner-playbook', toast='Compare selling, a cash offer, and holding on one page.',
     sticky=(('#start', 'Start here'), ('#router', 'Find your path')), tool=''),
- 'real-estate.html': dict(enh=re_enhance, faq=RE_FAQ, ld=lambda: [ORG] + offices('RealEstateAgent', 'Plex Real Estate', BASE_URL + 'real-estate.html', 'Owner-first brokerage: retail sale, as-is cash offer, or hold and manage. ND Firm #2864.'),
+ 'real-estate.html': dict(enh=re_enhance, faq=RE_FAQ, ld=lambda: [ORG] + offices('RealEstateAgent', 'Plex Real Estate', SC.public_url('real-estate.html'), 'Owner-first brokerage: retail sale, as-is cash offer, or hold and manage. Kuenzel Realty LLC. North Dakota Real Estate Firm #2864.'),
     magnet='rent-vs-sell', toast='Renting vs. selling in North Texas or North Dakota? Get the owner worksheet.', sticky=(('#intake', 'Get my 3-Option Review'), ('#studio', 'Run numbers')), tool='re-studio'),
- 'contracting.html': dict(enh=con_enhance, faq=CON_FAQ, ld=lambda: [ORG] + offices('GeneralContractor', 'Plex Contracting', BASE_URL + 'contracting.html', 'Tenant finish-outs, custom homes, rehabs, and CapEx with CSI-line budgets.'),
+ 'contracting.html': dict(enh=con_enhance, faq=CON_FAQ, ld=lambda: [ORG] + offices('GeneralContractor', 'Plex Contracting', SC.public_url('contracting.html'), 'Tenant finish-outs, custom homes, rehabs, and CapEx with CSI-line budgets.'),
     magnet='rehab-checklist', toast='Planning a finish-out or rehab? Get the CSI budget checklist.', sticky=(('#bid', 'Book a scope session'), ('#estimator', 'Estimate')), tool='con-estimator'),
- 'development.html': dict(enh=dev_enhance, faq=DEV_FAQ, ld=lambda: [ORG, {'@type': 'Organization', 'name': 'Plex Development', 'url': BASE_URL + 'development.html', 'parentOrganization': {'@id': BASE_URL + '#org'}, 'areaServed': AREAS, 'address': [FRISCO, GF]}],
+ 'development.html': dict(enh=dev_enhance, faq=DEV_FAQ, ld=lambda: [ORG, {'@type': 'Organization', 'name': 'Plex Development', 'url': SC.public_url('development.html'), 'parentOrganization': {'@id': BASE_URL + '#org'}, 'areaServed': AREAS, 'address': [FRISCO, GF]}],
     magnet='site-criteria', toast='Have land or a site? See what we look for first.', sticky=(('#submit', 'Submit a site'), ('#capital', 'Capital partners')), tool='dev-proforma'),
 }
 def enhance(fn, body): return PAGES[fn]['enh'](body)
@@ -306,8 +306,8 @@ def head_extra(fn, title, desc):
     key = {'index.html': 'plex-companies', 'real-estate.html': 'plex-real-estate', 'contracting.html': 'plex-contracting', 'development.html': 'plex-development'}[fn]
     name = META[fn][0].split('|')[-1].split('·')[0].strip()
     img = f'{BASE_URL}assets/brand/{key}-og.jpg'   # 1200x630 social cover from the brand package
-    url = BASE_URL + ('' if fn == 'index.html' else fn)
-    return (f'<link rel="canonical" href="{url}"><meta property="og:url" content="{url}"><meta property="og:image" content="{img}">'
+    url = SC.public_url(fn)
+    return (f'<meta property="og:url" content="{url}"><meta property="og:image" content="{img}">'
             f'<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="{esc(name)} logo">'
             f'<meta property="og:site_name" content="Plex Companies"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="{esc(title)}">'
             f'<meta name="twitter:description" content="{esc(desc)}"><meta name="twitter:image" content="{img}">'

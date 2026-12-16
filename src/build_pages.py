@@ -31,14 +31,14 @@ def header(cur,sub,cta,home=None):
     mk=''.join(f'<li><a href="{m["path"]}"{" aria-current=\"page\"" if m["path"]==cur else ""}>{m["name"]}</a></li>' for m in MK.MARKETS.values())
     mkli=f'<li class="has-sub"><a href="index.html#markets-choose"{" aria-current=\"true\"" if cur in [m["path"] for m in MK.MARKETS.values()] else ""}>Markets</a><ul class="sub" aria-label="Markets">{mk}</ul></li>'
     links=links.replace('</li>','</li>'+mkli,1)
-    # v11: Hospitality carries a small dropdown (venues, operators, Silent Partner OS) so the 8th link never crowds the CTA
-    _ho=f'<li><a href="hospitality.html"{" aria-current=\"page\"" if cur=="hospitality.html" else ""}>Hospitality</a></li>'
-    assert _ho in links
-    _hs=[('hospitality.html','Venues'),('hospitality.html#operators','Operators and partners'),('silent-partner-os.html','Silent Partner OS')]
-    _hsub=''.join(f'<li><a href="{h}"{" aria-current=\"page\"" if h==cur else ""}>{t}</a></li>' for h,t in _hs)
-    links=links.replace(_ho,f'<li class="has-sub"><a href="hospitality.html"{" aria-current=\"page\"" if cur=="hospitality.html" else (" aria-current=\"true\"" if cur=="silent-partner-os.html" else "")}>Hospitality</a><ul class="sub" aria-label="Hospitality">{_hsub}</ul></li>',1)
+    _po=f'<li><a href="property-management.html"{" aria-current=\"page\"" if cur=="property-management.html" else ""}>Property Mgmt</a></li>'
+    _visit=SC.ppm_href(cur or 'index.html', contact=False)
+    _ps=(f'<li><a href="property-management.html">Overview</a></li>'
+         f'<li><a href="{_visit}" rel="noopener">Visit plexpropertymanagement.com</a></li>')
+    links=links.replace(_po,f'<li class="has-sub"><a href="property-management.html"{" aria-current=\"page\"" if cur=="property-management.html" else ""}>Property Mgmt</a><ul class="sub" aria-label="Property Management">{_ps}</ul></li>',1)
+    rel=' rel="noopener"' if str(cta[0]).startswith('http') else ''
     return f"""<header class="site-header"><div class="wrap nav">{brand(sub,home or cur)}
-<nav aria-label="Primary"><ul class="nav-links" id="nav-links">{links}<li class="nav-cta"><a class="btn sm" href="{cta[0]}" style="opacity:1">{cta[1]}</a></li></ul></nav>
+<nav aria-label="Primary"><ul class="nav-links" id="nav-links">{links}<li class="nav-cta"><a class="btn sm" href="{cta[0]}"{rel} style="opacity:1">{cta[1]}</a></li></ul></nav>
 <button class="menu-btn" aria-label="Menu" aria-expanded="false" aria-controls="nav-links"><span></span></button></div></header>"""
 EHO='<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" aria-hidden="true"><path d="M2 7.5L8 2.5l6 5"/><path d="M3.5 6.5V14h9V6.5"/><path d="M6 9h4M6 11.5h4"/></svg>'
 TRUST='''<section class="trust" aria-labelledby="trust-h"><div class="wrap trust-in"><h2 class="trust-k" id="trust-h">Memberships &amp; fair housing</h2>
@@ -46,59 +46,72 @@ TRUST='''<section class="trust" aria-labelledby="trust-h"><div class="wrap trust
 <li><img src="assets/brand/small_commercial_R_black_jpg-150x150-1-e1766221740575.jpg" width="98" height="130" alt="REALTOR&reg; logo" loading="lazy" decoding="async"></li>
 <li><img src="assets/brand/ccar-logo.jpg" width="945" height="398" alt="Collin County Association of REALTORS&reg; logo" loading="lazy" decoding="async"></li>
 <li><img src="assets/brand/NDAR_UPPER-CMYK.png" width="1348" height="471" alt="North Dakota Association of REALTORS&reg; logo" loading="lazy" decoding="async"></li></ul></div></section>'''
-FAMILY_STRIP='<nav class="foot-family" aria-label="The Plex family"><h4>The Plex family</h4><ul>'+''.join(f'<li><a href="{h}"{" rel=\"noopener\"" if h.startswith("http") else ""} aria-label="{n}">{logo_img(k,34)}</a></li>' for k,n,h in FAMILY)+'<li class="fam-txt"><a href="silent-partner-os.html" aria-label="Silent Partner OS, a Plex product"><span>Silent Partner OS</span><small>A Plex product</small></a></li></ul></nav>'
-def footer(sub):
+FAMILY_STRIP='<nav class="foot-family" aria-label="The Plex family"><h2 class="foot-h">The Plex family</h2><ul>'+''.join(f'<li><a href="{h}"{" rel=\"noopener\"" if h.startswith("http") else ""} aria-label="{n}">{logo_img(k,34)}</a></li>' for k,n,h in FAMILY)+'</ul></nav>'
+def footer(sub, logical='index.html'):
+    visit=SC.ppm_href(logical or 'index.html', contact=False)
+    consult=SC.ppm_href(logical or 'index.html', contact=True)
     return TRUST+f'''<footer class="site-footer"><div class="wrap">
 <div class="foot-top"><p class="display">Find it. Build it.<br><em>Manage it.</em> Hold it.</p>{brand(sub)}</div>
 {FAMILY_STRIP}
+<div class="foot-ppm"><p>Property management for owners is on the flagship site, plexpropertymanagement.com.</p><div class="cta-row"><a class="btn sm" href="{visit}" rel="noopener">Visit plexpropertymanagement.com {ARROW}</a><a class="btn sm ghost" href="{consult}" rel="noopener">Schedule your management consultation.</a></div></div>
 <div class="foot-cols">
-<div><h4>Platform</h4><ul><li><a href="index.html">Plex Companies</a></li><li><a href="property-management.html">Plex Property Management</a></li><li><a href="real-estate.html">Plex Real Estate</a></li><li><a href="contracting.html">Plex Contracting</a></li><li><a href="development.html">Plex Development</a></li><li><a href="hospitality.html">Plex Hospitality</a></li><li><a href="silent-partner-os.html">Silent Partner OS</a></li><li><a href="https://guysthatbuy.com" rel="noopener">Guys That Buy</a></li></ul><h4 style="margin-top:22px">Markets</h4><ul><li><a href="north-texas.html">North Texas</a></li><li><a href="north-dakota.html">North Dakota</a></li></ul></div>
-<div><h4>Frisco / North Texas</h4><address>5 Cowboys Way #300<br>Frisco, TX 75034<br>At The Star<br><a href="tel:+14692244515">(469) 224-4515</a></address><a class="mk-link" href="north-texas.html">North Texas market</a></div>
-<div><h4>Grand Forks, ND</h4><address>510 N Washington St, Suite 4<br>Grand Forks, ND 58203<br><a href="tel:+17013569909">(701) 356-9909</a></address><a class="mk-link" href="north-dakota.html">North Dakota market</a></div>
-<div><h4>Corporate</h4><address><a href="tel:+18889099718">(888) 909-9718</a><br><a href="mailto:info@plexmanagement.com">info@plexmanagement.com</a><br>Serving owners since 2018</address></div>
+<div><h2 class="foot-h">Platform</h2><ul><li><a href="index.html">Plex Companies</a></li><li><a href="property-management.html">Property Management overview</a></li><li><a href="{visit}" rel="noopener">plexpropertymanagement.com</a></li><li><a href="real-estate.html">Plex Real Estate</a></li><li><a href="contracting.html">Plex Contracting</a></li><li><a href="development.html">Plex Development</a></li><li><a href="hospitality.html">Plex Hospitality</a></li><li><a href="https://guysthatbuy.com" rel="noopener">Guys That Buy</a></li></ul><h2 class="foot-h" style="margin-top:22px">Markets</h2><ul><li><a href="north-texas.html">North Texas</a></li><li><a href="north-dakota.html">North Dakota</a></li></ul></div>
+<div><h2 class="foot-h">Frisco / North Texas</h2><address>5 Cowboys Way #300<br>Frisco, TX 75034<br>At The Star<br><a href="tel:+14692244515">(469) 224-4515</a></address><a class="mk-link" href="north-texas.html">North Texas market</a></div>
+<div><h2 class="foot-h">Grand Forks, ND</h2><address>510 N Washington St, Suite 4<br>Grand Forks, ND 58203<br><a href="tel:+17013569909">(701) 356-9909</a></address><a class="mk-link" href="north-dakota.html">North Dakota market</a></div>
+<div><h2 class="foot-h">Corporate</h2><address><a href="tel:+18889099718">(888) 909-9718</a><br><a href="mailto:info@plexmanagement.com">info@plexmanagement.com</a><br>Serving owners since 2018</address></div>
 </div>
 <div class="legal"><span>&copy; <span id="yr">2026</span> Plex Companies. All rights reserved.</span>
-<nav aria-label="Legal"><a href="#trec-iabs" data-dialog="trec-iabs">Texas Real Estate Commission Information About Brokerage Services</a><a href="#trec-cpn" data-dialog="trec-cpn">Texas Real Estate Commission Consumer Protection Notice</a><span class="eho">{EHO} Equal Housing Opportunity</span></nav></div>
-<p class="license">Plex Real Estate is a licensed real estate brokerage in Texas and North Dakota (North Dakota Real Estate Firm #2864). Brokerage services in Texas are provided under the supervision of the designated sponsoring broker. Calculators and benchmarks on this site are illustrative estimates for planning purposes only and are not appraisals, offers, bids, or investment advice.</p>
-</div></footer>
-<dialog class="legal-modal" id="trec-iabs" aria-labelledby="iabs-h"><button class="modal-x" data-close aria-label="Close">&times;</button><div class="modal-in"><div class="k">Texas Real Estate Commission</div><h3 id="iabs-h">Information About Brokerage Services</h3><p>Texas law requires all real estate license holders to give this information to prospective buyers, tenants, sellers, and landlords. It explains the types of brokerage representation, a broker’s minimum duties, and how to contact the brokerage and its supervising broker.</p><p>The completed Information About Brokerage Services form for Plex Real Estate, including the broker’s name, license number, and contact information, is available for download.</p><div class="actions"><a class="btn dark sm" href="https://www.trec.texas.gov/forms/information-about-brokerage-services" rel="noopener" target="_blank">View IABS form {ARROW}</a><button class="btn sm" data-close style="border-color:var(--line)">Close</button></div></div></dialog>
-<dialog class="legal-modal" id="trec-cpn" aria-labelledby="cpn-h"><button class="modal-x" data-close aria-label="Close">&times;</button><div class="modal-in"><div class="k">Texas Real Estate Commission</div><h3 id="cpn-h">Consumer Protection Notice</h3><p>The Texas Real Estate Commission (TREC) regulates real estate brokers and sales agents, real estate inspectors, home warranty companies, easement and right-of-way agents, and timeshare interest providers. You can find more information and check the status of a license holder at www.trec.texas.gov.</p><p>You can send a complaint against a license holder to TREC. A complaint form is available on the TREC website. TREC administers a Real Estate Recovery Trust Account which may be used to satisfy a civil court judgment against a broker, sales agent, real estate inspector, or easement or right-of-way agent, if certain requirements are met.</p><p>Texas Real Estate Commission · P.O. Box 12188, Austin, Texas 78711-2188 · (512) 936-3000</p><div class="actions"><a class="btn dark sm" href="https://www.trec.texas.gov/forms/consumer-protection-notice" rel="noopener" target="_blank">View official notice {ARROW}</a><button class="btn sm" data-close style="border-color:var(--line)">Close</button></div></div></dialog>'''
+<nav aria-label="Legal"><a href="assets/legal/iabs-kuenzel-realty.pdf">Texas Real Estate Commission Information About Brokerage Services</a><a href="https://www.trec.texas.gov/forms/consumer-protection-notice" rel="noopener">Texas Real Estate Commission Consumer Protection Notice</a><a href="privacy.html">Privacy policy</a><a href="terms.html">Terms of use</a><span class="eho">{EHO} Equal Housing Opportunity</span></nav></div>
+<p class="license">Brokerage services are provided by Kuenzel Realty LLC, a licensed real estate brokerage in Texas and North Dakota (North Dakota Real Estate Firm #2864). Brokerage services in Texas are provided under the supervision of the designated sponsoring broker named on the Information About Brokerage Services form. Calculators and benchmarks on this site are illustrative estimates for planning purposes only and are not appraisals, offers, bids, or investment advice.</p>
+</div></footer>'''
 import sys as _sys, re as _re
 _sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import growth_copy as GC, growth_docs as GD, site_config as SC, markets as MK
-def _doc(title,desc,sub,cta,body,extra='',robots='',scripts='app.js',bodycls='',dbrand=''):
-    rb=f'<meta name="robots" content="{robots}">' if robots else ''
+import growth_copy as GC, growth_docs as GD, site_config as SC, markets as MK, publish as PUB
+def _doc(title,desc,sub,cta,body,extra='',robots='',scripts='app.js',bodycls='',dbrand='',logical='index.html',held=False):
+    held = bool(held or logical in SC.HELD)
+    if 'leads.js' not in scripts.split():
+        scripts = 'leads.js ' + scripts
+    canon = SC.public_url(logical)
+    rb = f'<meta name="robots" content="{SC.robots_content(held)}">'
     sc=''.join(f'<script src="{s}" defer></script>' for s in scripts.split())
     return f'''<!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="en" data-base-host="{SC.host()}" data-held="{'1' if held else '0'}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{title}</title><meta name="description" content="{desc}"><meta name="theme-color" content="#0A0A0B">{rb}
+<link rel="canonical" href="{canon}">
 <meta property="og:title" content="{title}"><meta property="og:description" content="{desc}"><meta property="og:type" content="website">
 {favicons(sub)}
-{FONTS}<link rel="stylesheet" href="styles.css">{extra}{SC.head_html()}</head>
+{FONTS}<link rel="stylesheet" href="styles.css">{extra}{SC.host_guard_script()}{SC.head_html()}</head>
 <body{bodycls} data-brand="{dbrand or BRAND_KEY[sub]}"><a class="skip" href="#main">Skip to content</a>
 {{HEADER}}
 <main id="main">{body}</main>
-{footer(sub)}
+{footer(sub, logical)}
 {sc}</body></html>'''
 def page(fn,title,desc,sub,cta,body):
     title,desc=GC.META[fn][0],GC.META[fn][1]
     body=GC.enhance(fn,body)+GC.overlays(fn)
-    html=_doc(title,desc,sub,cta,body,extra=GC.head_extra(fn,title,desc),scripts='app.js growth.js').replace('{HEADER}',header(fn,sub,cta))
-    open(D+fn,'w').write(html)
-def _relink(html,prefix):
-    return _re.sub(r'(href|src)="(?!https?:|#|mailto:|tel:|data:|/|\.\./)([^"]+)"',lambda m:f'{m.group(1)}="{prefix}{m.group(2)}"',html)
-def shell(path,title,desc,body,robots='noindex, follow',sub='Companies',extra='',cta=None,scripts='app.js growth.js',dbrand=''):
-    depth=path.count('/');prefix='../'*depth
+    html=_doc(title,desc,sub,cta,body,extra=GC.head_extra(fn,title,desc),scripts='app.js growth.js',logical=fn).replace('{HEADER}',header(fn,sub,cta))
+    PUB.write(fn, html, held=fn in SC.HELD)
+def shell(path,title,desc,body,robots='',sub='Companies',extra='',cta=None,scripts='app.js growth.js',dbrand='',held=False):
     home={'Companies':'index.html','Real Estate':'real-estate.html','Contracting':'contracting.html','Development':'development.html','Property Management':'property-management.html','Hospitality':'hospitality.html'}[sub]
     cta=cta or ('index.html#start','Start here')
-    html=_doc(title,desc,sub,cta,body,extra=social(sub,GC.BASE_URL)+extra,robots=robots,scripts=scripts,bodycls=' class="g-docpage"',dbrand=dbrand).replace('{HEADER}',header('silent-partner-os.html' if path=='silent-partner-os.html' else '',sub,cta,home=home))
-    html=_relink(html,prefix)
-    os.makedirs(os.path.dirname(D+path),exist_ok=True)
-    open(D+path,'w').write(html)
+    held = held or path in SC.HELD
+    html=_doc(title,desc,sub,cta,body,extra=social(sub,GC.BASE_URL)+extra,robots=robots,scripts=scripts,bodycls=' class="g-docpage"',dbrand=dbrand,logical=path,held=held).replace('{HEADER}',header(path,sub,cta,home=home))
+    PUB.write(path, html, held=held)
 
+def pic(stem, alt, w=2048, h=1152, eager=False, sizes='100vw'):
+    def ss(ext):
+        return ', '.join(f'assets/img/opt/{stem}-{px}.{ext} {px}w' for px in (480, 960, 1600))
+    load = 'fetchpriority="high" decoding="async"' if eager else 'loading="lazy" decoding="async"'
+    alt = alt.replace('"', '&quot;')
+    if not alt.lower().startswith('concept rendering'):
+        alt = 'Concept rendering. ' + alt
+    return (f'<picture><source type="image/avif" srcset="{ss("avif")}" sizes="{sizes}">'
+            f'<source type="image/webp" srcset="{ss("webp")}" sizes="{sizes}">'
+            f'<img src="assets/img/opt/{stem}-960.webp" alt="{alt}" width="{w}" height="{h}" {load}></picture>')
 def hero(img,alt,eyebrow,h1,lede,ctas,metrics,cue=True):
     m=''.join(f'<div class="metric"><b>{a}</b><span>{b}</span></div>' for a,b in metrics)
-    return f'''<section class="hero"><div class="hero-media"><img src="assets/img/{img}.jpg" alt="{alt}" fetchpriority="high"></div>
+    eyebrow = f'Concept rendering · {eyebrow}'
+    return f'''<section class="hero"><div class="hero-media">{pic(img, alt, eager=True)}</div>
 <div class="wrap hero-inner"><div class="eyebrow">{eyebrow}</div><h1>{h1}</h1><p class="lede">{lede}</p><div class="cta-row">{ctas}</div></div>
 {'<div class="scroll-cue">Scroll</div>' if cue else ''}<div class="metrics"><div class="wrap">{m}</div></div></section>'''
 def btn(h,t,cls=''): return f'<a class="btn {cls}" href="{h}">{t} {ARROW}</a>'
@@ -170,13 +183,13 @@ body=hero('hero-companies','Twilight view of a modern limestone and glass mixed-
 body+=f'''<section class="sec" id="platform"><div class="wrap">{head('01','The platform','Five companies.<br>One <em>standard</em> of accountability.','Most owners juggle a broker, a contractor, and a property manager who blame each other. At Plex, one team answers for the whole life of the asset.')}
 <div class="divisions">'''
 divs=[('property-management.html','hero-companies-sm','Property Management','Plex Property Management','Leasing, rent collection, maintenance, and owner reporting for residential, multifamily, commercial, and industrial property.','Explore property management'),
-('real-estate.html','hero-real-estate-sm','Brokerage','Plex Real Estate','The 3-Option Owner Play: list retail, take a fast as-is cash offer, or keep the asset and cash-flow it.','plexrealestate.com'),
-('contracting.html','hero-contracting-sm','Construction','Plex Contracting','Restaurant and commercial finish-outs, residential new builds, rehabs, and portfolio CapEx.','plexcontracting.com'),
-('development.html','hero-development-sm','Development','Plex Development','Ground-up, value-add, and build-to-hold projects underwritten on our own rents and costs.','plexcompanies.com/development'),
-('hospitality.html',None,'Hospitality','Plex Hospitality','The operating company for our restaurant and bar brands, and a partner for outside operators. Each venue keeps its own name and character.','Meet the venues')]
+('real-estate.html','hero-real-estate-sm','Brokerage','Plex Real Estate','The 3-Option Owner Play: list retail, take a fast as-is cash offer, or keep the asset and cash-flow it.','Explore real estate'),
+('contracting.html','hero-contracting-sm','Construction','Plex Contracting','Restaurant and commercial finish-outs, residential new builds, rehabs, and portfolio CapEx.','Explore contracting'),
+('development.html','hero-development-sm','Development','Plex Development','Ground-up, value-add, and build-to-hold projects underwritten on our own rents and costs.','Explore development'),
+('hospitality.html',None,'Hospitality','Plex Hospitality','The operating company for our restaurant and bar brands. Each venue keeps its own name and character.','Meet the venues')]
 for i,(h,img,tag,name,p,dom) in enumerate(divs):
     rel=' rel="noopener"' if h.startswith('http') else ''
-    ph=f'<img src="assets/img/{img}.jpg" alt="" loading="lazy">' if img else f'<span class="ph-brand">{logo_img("plex-hospitality",72,alt="Plex Hospitality")}</span>'
+    ph=pic(img.replace('-sm',''), name, sizes='(max-width:700px) 100vw, 33vw') if img else f'<span class="ph-brand">{logo_img("plex-hospitality",72,alt="Plex Hospitality")}</span>'
     body+=f'<a class="division rv d{i}{" hosp" if not img else ""}" href="{h}"{rel}><div class="ph">{ph}<span class="no">0{i+1} / 05</span></div><div class="body"><span class="tag">{tag}</span><h3>{name}</h3><p>{p}</p><span class="go">{dom} {ARROW}</span></div></a>'
 body+='</div></div></section>'
 
@@ -185,8 +198,8 @@ VENUES=[('varsity-ice-house','Varsity Ice House',720,224),('the-loft-bar','The L
 body+=f'''<section class="sec dark hosp-sec" id="hospitality" data-brand="plex-hospitality" aria-labelledby="hosp-h"><div class="wrap hosp-grid">
 <div class="rv"><div class="eyebrow">Plex Hospitality</div>{logo_img("plex-hospitality",84,"logo hosp-logo","Plex Hospitality")}
 <h2 class="h2" id="hosp-h">Neighborhood restaurants and bars, run to <em>one standard</em>.</h2>
-<p class="lede">Plex Hospitality is the operating company for our restaurant and bar brands. Every venue keeps its own name and character. Plex keeps the operation steady behind it. Outside operators and partners can work with the same team and tools: consulting, operations support, management partnerships, and <a class="link" href="silent-partner-os.html">Silent Partner OS</a>.</p>
-<div class="cta-row">{btn('hospitality.html','Meet the venues')}{btn('hospitality.html#operators','Operators and partners','ghost')}</div></div>
+<p class="lede">Plex Hospitality is the operating company for our restaurant and bar brands. Every venue keeps its own name and character. Plex keeps the operation steady behind it.</p>
+<div class="cta-row">{btn('hospitality.html','Meet the venues')}</div></div>
 <ul class="venues rv d1" aria-label="Plex Hospitality venues">'''
 for k,n,w,h in VENUES:
     body+=f'<li><span class="plate"><img src="assets/brand/venues/{k}.png" alt="{n} logo" width="{w}" height="{h}" loading="lazy"></span><span class="vn">{n}<small>{VCITY[k]}</small></span></li>'
@@ -197,21 +210,21 @@ body+=f'''<section class="sec studio-sec" id="flywheel"><div class="wrap">{head(
 <div class="rv d1"><div class="fly-tabs" role="tablist" aria-label="Companies"><button role="tab" data-k="re" aria-selected="true">Real Estate</button><button role="tab" data-k="con" aria-selected="false">Contracting</button><button role="tab" data-k="dev" aria-selected="false">Development</button><button role="tab" data-k="pm" aria-selected="false">Property</button><button role="tab" data-k="hosp" aria-selected="false">Hospitality</button></div>
 <div class="fly-panel" id="fly-panel" aria-live="polite"></div></div></div></div></section>'''
 
-body+=f'''<section class="sec paper"><div class="wrap statement"><figure class="rv"><img src="assets/img/detail-bronze.jpg" alt="Limestone panels meeting a bronze fin and dark glass curtain wall at golden hour" loading="lazy"><figcaption><span>Material discipline</span><span>Plex / 2026</span></figcaption></figure>
+body+=f'''<section class="sec paper"><div class="wrap statement"><figure class="rv">{pic('detail-bronze','Limestone panels meeting a bronze fin and dark glass curtain wall at golden hour',sizes='(max-width:800px) 100vw, 50vw')}<figcaption><span>Concept rendering</span></figcaption></figure>
 <div class="rv d1"><div class="eyebrow">Our operating thesis</div><p class="quote">Services create the deal flow. Ownership creates the wealth. <em>Data keeps us disciplined.</em></p>
-<div class="principles"><div class="principle"><span class="n">I.</span><h4>Real rents</h4><p>Underwriting starts from live rent rolls on doors we manage today.</p></div><div class="principle"><span class="n">II.</span><h4>Real $/SF</h4><p>Budgets start from bid-leveled, as-built costs on jobs we completed.</p></div><div class="principle"><span class="n">III.</span><h4>Real deal flow</h4><p>Owner relationships surface opportunities before they reach the market.</p></div></div></div></div></section>'''
+<div class="principles"><div class="principle"><span class="n">I.</span><h3>Real rents</h3><p>Underwriting starts from live rent rolls on doors we manage today.</p></div><div class="principle"><span class="n">II.</span><h3>Real $/SF</h3><p>Budgets start from bid-leveled, as-built costs on jobs we completed.</p></div><div class="principle"><span class="n">III.</span><h3>Real deal flow</h3><p>Owner relationships surface opportunities before they reach the market.</p></div></div></div></div></section>'''
 
 body+=f'''<section class="sec"><div class="wrap">{head('03','Portfolio &amp; capability','Built, managed, and held to one <em>standard</em>.')}
 <div class="port">
-<figure class="tile t1 rv"><img src="assets/img/hero-development.jpg" alt="Five-story concrete and cedar mixed-use development at golden hour" loading="lazy"><figcaption><div><b>Mixed-use &amp; multifamily</b></div><span>Development</span></figcaption></figure>
-<figure class="tile t2 rv d1"><img src="assets/img/hero-real-estate-sm.jpg" alt="Modern limestone custom residence at dusk" loading="lazy"><figcaption><div><b>Custom residential</b></div><span>Brokerage</span></figcaption></figure>
-<figure class="tile t3 rv d2"><img src="assets/img/market-frisco-gf-sm.jpg" alt="Twilight aerial of a North Texas growth corridor" loading="lazy"><figcaption><div><b>North Texas growth corridor</b></div><span>Markets</span></figcaption></figure>
-<figure class="tile t4 rv"><img src="assets/img/hero-contracting-sm.jpg" alt="Restaurant buildout with timber beams and walnut millwork" loading="lazy"><figcaption><div><b>Restaurant finish-out</b></div><span>Contracting</span></figcaption></figure>
-<figure class="tile t5 rv d1"><img src="assets/img/residential-build-sm.jpg" alt="Custom home great room under construction with limestone fireplace" loading="lazy"><figcaption><div><b>Custom new build</b></div><span>Contracting</span></figcaption></figure>
-<figure class="tile t6 rv d2"><img src="assets/img/detail-bronze-sm.jpg" alt="Limestone, bronze and dark glass architectural detail" loading="lazy"><figcaption><div><b>Material standards</b></div><span>Plex Companies</span></figcaption></figure>
+<figure class="tile t1 rv">{pic('hero-development','Five-story concrete and cedar mixed-use development at golden hour',sizes='(max-width:800px) 100vw, 40vw')}<figcaption><span>Concept rendering</span></figcaption></figure>
+<figure class="tile t2 rv d1">{pic('hero-real-estate','Modern limestone custom residence at dusk',sizes='(max-width:800px) 100vw, 30vw')}<figcaption><span>Concept rendering</span></figcaption></figure>
+<figure class="tile t3 rv d2">{pic('market-frisco-gf','Twilight aerial of a North Texas growth corridor',sizes='(max-width:800px) 100vw, 30vw')}<figcaption><span>Concept rendering</span></figcaption></figure>
+<figure class="tile t4 rv">{pic('hero-contracting','Restaurant buildout with timber beams and walnut millwork',sizes='(max-width:800px) 100vw, 30vw')}<figcaption><span>Concept rendering</span></figcaption></figure>
+<figure class="tile t5 rv d1">{pic('residential-build','Custom home great room under construction with limestone fireplace',sizes='(max-width:800px) 100vw, 30vw')}<figcaption><span>Concept rendering</span></figcaption></figure>
+<figure class="tile t6 rv d2">{pic('detail-bronze','Limestone, bronze and dark glass architectural detail',sizes='(max-width:800px) 100vw, 30vw')}<figcaption><span>Concept rendering</span></figcaption></figure>
 </div></div></section>'''
 
-body+=f'''<section class="sec markets" id="markets"><div class="bg"><img src="assets/img/market-frisco-gf.jpg" alt="" loading="lazy"></div><div class="wrap">{head('04','Two-market command','Two markets. <em>One</em> operating system.','Local teams on the ground in both markets, running on one shared playbook, dataset, and standard.')}
+body+=f'''<section class="sec markets" id="markets"><div class="bg">{pic('market-frisco-gf','North Texas and Grand Forks, shown as a concept rendering',eager=False)}</div><div class="wrap">{head('04','Two-market command','Two markets. <em>One</em> operating system.','Local teams on the ground in both markets, running on one shared playbook, dataset, and standard.')}
 <div class="mkt-grid rv"><div class="mkt"><span class="k">Market 01 · Headquarters</span><h3>Frisco /<br>North Texas</h3><dl><dt>Office</dt><dd>5 Cowboys Way #300<br>Frisco, TX 75034 · The Star</dd><dt>Direct</dt><dd><a href="tel:+14692244515">(469) 224-4515</a></dd><dt>Counties</dt><dd>Collin, Denton &amp; Dallas</dd></dl><a class="btn ghost sm" href="north-texas.html">Explore North Texas</a><div class="chips"><span>Frisco</span><span>Plano</span><span>Prosper</span><span>McKinney</span><span>Allen</span><span>Celina</span><span>The Colony</span><span>Little Elm</span><span>Lewisville</span></div></div>
 <div class="mkt"><span class="k">Market 02 · Upper Midwest</span><h3>Grand Forks,<br>North Dakota</h3><dl><dt>Office</dt><dd>510 N Washington St, Suite 4<br>Grand Forks, ND 58203</dd><dt>Direct</dt><dd><a href="tel:+17013569909">(701) 356-9909</a></dd><dt>Region</dt><dd>Grand Forks, Fargo, West Fargo, and Greater Grand Forks, ND &amp; MN</dd></dl><a class="btn ghost sm" href="north-dakota.html">Explore North Dakota</a><div class="chips"><span>Grand Forks</span><span>Fargo</span><span>West Fargo</span><span>East Grand Forks</span><span>Grand Forks AFB</span><span>Red River Valley</span></div></div></div>
 <div class="corp rv"><span class="k">Corporate · Toll-free</span><a href="tel:+18889099718">(888) 909-9718</a><a class="btn ghost sm" href="mailto:info@plexmanagement.com">info@plexmanagement.com</a></div></div></section>'''
@@ -244,6 +257,7 @@ body+=f'''<section class="sec studio-sec" id="studio"><div class="wrap">{head('0
 {rng('o-loan','Loan balance',0,1200000,5000,180000)}
 {rng('o-rent','Monthly market rent',1000,8000,25,2950)}
 {rng('o-rehab','Estimated rehab',0,150000,1000,18000)}
+<div class="ctl"><label for="o-mgmt">Management cost<output for="o-mgmt"></output></label><input type="range" id="o-mgmt" min="0" max="20" step="0.5" value="0" aria-describedby="o-mgmt-note"><div class="scale"><span>0%</span><span>20%</span></div><p class="assume" id="o-mgmt-note" style="border:0;padding-top:8px;margin:0">Your assumption, as a percent of collected rent. Not a quoted fee.</p></div>
 </div>
 <div class="outputs">
 <div class="kpis"><div class="kpi"><span class="k"><i style="background:var(--bronze)"></i>Retail MLS net</span><div class="v" id="k-retail">$0</div><div class="s" id="k-retail-s"></div></div>
@@ -255,16 +269,16 @@ body+=f'''<section class="sec studio-sec" id="studio"><div class="wrap">{head('0
 <div class="bar-row"><span class="lbl">Fast as-is cash<small>GuysThatBuy.com</small></span><div class="track"><div class="fill b2" id="bar-cash"></div></div><span class="val" id="bv-cash"></span></div>
 <div class="bar-row"><span class="lbl">Keep 5 years<small>Plex Property Mgmt</small></span><div class="track"><div class="fill b3" id="bar-hold"><span class="seg2"></span></div></div><span class="val" id="bv-hold"></span></div>
 </div><div class="legend"><span><i style="background:var(--bronze-lt)"></i>Equity retained</span><span><i style="background:repeating-linear-gradient(135deg,#555 0 3px,var(--bronze-lt) 3px 6px)"></i>Cash flow + principal paydown</span><span id="hold-break"></span></div></div>
-<p class="assume"><b>Illustrative estimates, not an offer, appraisal, or guarantee.</b> Retail: 6% commission + 1.5% closing, rehab paid before listing. Cash: 80% of value less rehab, 1% closing, no commission. Hold: 5% vacancy, 8% management, 6% maintenance, property tax &amp; insurance of 2.45% (Frisco) or 1.85% (Grand Forks) of value, 3% annual rent growth, 6.5% loan with 27 years remaining. Hold position = today’s equity + 5-yr net cash flow after rehab + principal paydown; appreciation and future sale costs excluded.</p>
+<p class="assume"><b>Illustrative estimates, not an offer, appraisal, or guarantee.</b> Retail: 6% commission + 1.5% closing, rehab paid before listing. Cash: 80% of value less rehab, 1% closing, no commission. Hold: 5% vacancy, the management cost you enter, 6% maintenance, property tax &amp; insurance of 2.45% (Frisco) or 1.85% (Grand Forks) of value, 3% annual rent growth, 6.5% loan with 27 years remaining. Hold position = today’s equity + 5-yr net cash flow after rehab + principal paydown; appreciation and future sale costs excluded.</p>
 </div></div></div></div></section>'''
 
-body+=f'''<section class="sec paper" id="investors"><div class="wrap split"><figure class="rv"><img src="assets/img/hero-companies-sm.jpg" alt="Modern residential community at blue hour" loading="lazy"></figure>
+body+=f'''<section class="sec paper" id="investors"><div class="wrap split"><figure class="rv">{pic('hero-companies','Modern residential community at blue hour',sizes='(max-width:800px) 100vw, 46vw')}</figure>
 <div class="rv d1"><div class="eyebrow">Turnkey investor &amp; builder-incentive lane</div><h2 class="h2" style="margin-top:22px">Buy on <em>real</em> rents, not pro forma promises.</h2><p class="lede" style="margin-top:22px">We help investors acquire North Texas and Grand Forks rentals using rent comps from doors we manage, then hand off the keys on day one.</p>
 <ol class="steps"><li><div><h4>Underwrite on Plex PM comps</h4><p>Actual achieved rents, days on market, and operating costs by submarket.</p></div></li><li><div><h4>Capture builder incentives</h4><p>New-construction rate buydowns and closing credits, where builders offer them.</p></div></li><li><div><h4>Make-ready by Plex Contracting</h4><p>Durable rental-grade finish specs, priced before you close.</p></div></li><li><div><h4>Lease &amp; manage from day one</h4><p>Marketing, screening, leasing, and reporting through Plex Property Management.</p></div></li></ol>
 <p style="margin-top:32px">{btn('#intake','Talk to the investor desk','dark')}</p></div></div></section>'''
 
 body+=f'''<section class="sec dark" id="agents"><div class="wrap">{head('03','For outside agents','Refer the landlord. <em>Keep</em> the listing.','Our Agent Protection Guarantee is put in writing for every outside agent who refers a landlord to Plex Property Management.')}
-<div class="pledge rv">{SEAL}<span class="k">Agent Protection Guarantee</span><h3>Your client stays <em style="color:var(--bronze-dk)">your</em> client.</h3>
+<div class="pledge rv">{SEAL}<span class="k">Agent Protection Guarantee</span><h3>Your client stays <em style="color:var(--bronze-lt)">your</em> client.</h3>
 <blockquote>“When you refer a landlord to Plex Property Management, we manage the property. We don’t take the relationship. If that owner decides to sell, the listing goes back to the referring agent.”</blockquote>
 <div class="terms"><div class="term"><b>Referral fee</b><span>Paid per door placed under management; terms in writing</span></div><div class="term"><b>100%</b><span>Of the future listing returns to the referring agent</span></div><div class="term"><b>In writing</b><span>Signed guarantee issued with every referral</span></div></div>
 <div class="sigs"><div class="sig"><b>Dylan Kuenzel</b>Founder and Principal, Plex Companies</div><div class="sig"><b>Plex Real Estate</b>Designated Broker</div></div>
@@ -288,8 +302,8 @@ body=hero('hero-contracting','Restaurant buildout with exposed timber beams, wal
  [('CSI <small>01–33</small>','Division-level estimating'),('3 <small>Bids</small>','Leveled per major trade'),('Draw','Lender-ready schedules'),('2 <small>Markets</small>','North Texas &amp; Grand Forks')])
 
 body+=f'''<section class="sec" id="tracks"><div class="wrap">{head('01','Dual-track practice','Commercial precision. <em>Residential</em> craft.')}
-<div class="tracks"><article class="track-card rv"><img src="assets/img/hero-contracting-sm.jpg" alt="" loading="lazy"><div class="inner"><span class="eyebrow">Track 01</span><h3>Commercial &amp; Restaurant Tenant Finish-Out</h3><p>From LOI to certificate of occupancy: landlord work-letter coordination, food-service MEP, and storefront, delivered on schedule for opening day.</p><div class="chips"><span>01 General Req.</span><span>06 Millwork</span><span>08 Storefront</span><span>09 Finishes</span><span>11 Food Service</span><span>22 Plumbing</span><span>23 HVAC</span><span>26 Electrical</span><span>28 Life Safety</span></div></div></article>
-<article class="track-card rv d1"><img src="assets/img/residential-build-sm.jpg" alt="" loading="lazy"><div class="inner"><span class="eyebrow">Track 02</span><h3>Residential Custom Builds, Rehabs &amp; Portfolio CapEx</h3><p>Custom and spec homes, full-gut rehabs, and scheduled capital programs across rental portfolios, built to finish specs that hold up.</p><div class="chips"><span>New construction</span><span>Full rehab</span><span>Make-ready turns</span><span>Roof &amp; envelope</span><span>Kitchens &amp; baths</span><span>Portfolio CapEx</span></div></div></article></div></div></section>'''
+<div class="tracks"><article class="track-card rv">{pic('hero-contracting','Concept rendering of a restaurant build-out',sizes='(max-width:800px) 100vw, 50vw')}<div class="inner"><span class="eyebrow">Track 01</span><h3>Commercial &amp; Restaurant Tenant Finish-Out</h3><p>From LOI to certificate of occupancy: landlord work-letter coordination, food-service MEP, and storefront, delivered on schedule for opening day.</p><div class="chips"><span>01 General Req.</span><span>06 Millwork</span><span>08 Storefront</span><span>09 Finishes</span><span>11 Food Service</span><span>22 Plumbing</span><span>23 HVAC</span><span>26 Electrical</span><span>28 Life Safety</span></div></div></article>
+<article class="track-card rv d1">{pic('residential-build','Concept rendering of a custom home under construction',sizes='(max-width:800px) 100vw, 50vw')}<div class="inner"><span class="eyebrow">Track 02</span><h3>Residential Custom Builds, Rehabs &amp; Portfolio CapEx</h3><p>Custom and spec homes, full-gut rehabs, and scheduled capital programs across rental portfolios, built to finish specs that hold up.</p><div class="chips"><span>New construction</span><span>Full rehab</span><span>Make-ready turns</span><span>Roof &amp; envelope</span><span>Kitchens &amp; baths</span><span>Portfolio CapEx</span></div></div></article></div></div></section>'''
 
 body+=f'''<section class="sec paper"><div class="wrap">{head('02','How we control cost','The discipline behind <em>every</em> number.')}
 <div class="caps"><div class="cap rv">{ICO['grid']}<span class="n">01</span><h3>CSI division estimating</h3><p>Line-item budgets by CSI division, benchmarked against our own completed jobs.</p></div>
@@ -368,7 +382,7 @@ body+=f'''<section class="sec dark"><div class="wrap">{head('03','Deal pipeline'
 </div></div></section>'''
 
 body+=f'''<section class="sec" id="submit"><div class="wrap form-wrap"><div class="rv"><div class="eyebrow">Land &amp; equity partners</div><h2 class="h2" style="margin-top:22px">Have land, a site, or capital? <em>Let’s</em> talk.</h2><p class="lede" style="margin-top:22px">We partner with landowners, brokers, and aligned capital on projects in North Texas and the Grand Forks region. Every submission gets a response.</p>
-<figure style="margin:36px 0 0"><img src="assets/img/detail-bronze-sm.jpg" alt="Architectural detail of limestone and bronze" loading="lazy" style="width:100%;aspect-ratio:16/9;object-fit:cover"></figure></div>
+<figure style="margin:36px 0 0">{pic('detail-bronze','Architectural detail of limestone and bronze',sizes='(max-width:800px) 100vw, 46vw')}</figure></div>
 {form_card('dev-submit','Site or partnership submission','Confidential. We respond to every submission.',
  field('d-name','Full name',auto='name')+field('d-email','Email','email',auto='email')+field('d-phone','Phone','tel',auto='tel')+
  field('d-role','You are a',opts=['Landowner','Broker','Equity / LP partner','Lender','Builder / developer'])+field('d-location','Site address or area',full=True)+
@@ -384,4 +398,31 @@ import presence as PR
 PR.build(shell,logo_img)
 import spos as SP
 SP.build(shell)
+
+def legal_page(path, title, desc, body):
+    shell(path, title, desc, body, sub='Companies', cta=('index.html#start', 'Start here'))
+
+legal_page('privacy.html', 'Privacy policy | Plex Companies',
+    'What the Plex Companies website collects, how those details are used, and how to reach us.',
+    '''<section class="sec g-doc"><div class="wrap g-doc-wrap"><p class="eyebrow">Privacy</p><h1 class="display">Privacy policy</h1>
+<p class="lede">This page says what the forms on this website collect, how Plex uses that information, and how to reach us. It is written in plain language.</p>
+<h2>What the forms collect</h2>
+<p>If you send a form, we collect the name, email address, phone number, and message you type, plus the other answers on that form (for example the market, the property, or the project). We also record the page you were on. If the link you used included campaign parameters (utm_source, utm_medium, utm_campaign, utm_content, utm_term), those are sent with the form. A hidden field asks for a company website; leave it blank. It is there to catch automated submissions.</p>
+<h2>Calls and texts</h2>
+<p>The consent checkbox is optional in the sense that you do not have to request a call, and consent is not a condition of any purchase. If you check it, you agree that Plex may call or text you about that request. Message and data rates may apply. Reply STOP to opt out of texts. Reply HELP for help.</p>
+<h2>How the information is used</h2>
+<p>We use it to answer your request and to route it to the right Plex team. Submissions are sent to HubSpot, which stores the form fields so the team can follow up. We do not sell the information. Owner and property-management consultations are handled on plexpropertymanagement.com, not by a separate form on this site.</p>
+<h2>Analytics</h2>
+<p>A Google Analytics tag can be turned on in the site configuration. It is off for the GitHub Pages preview, so that preview does not record visits. When it is on, a successful form submission records a generate_lead event.</p>
+<h2>Contact</h2>
+<p>Email <a href="mailto:info@plexmanagement.com">info@plexmanagement.com</a> or call <a href="tel:+18889099718">(888) 909-9718</a>. Frisco office: 5 Cowboys Way #300, Frisco, TX 75034, <a href="tel:+14692244515">(469) 224-4515</a>. Grand Forks office: 510 N Washington St, Suite 4, Grand Forks, ND 58203, <a href="tel:+17013569909">(701) 356-9909</a>.</p>
+</div></section>''')
+
+legal_page('terms.html', 'Terms of use | Plex Companies',
+    'Short terms for using the Plex Companies website.',
+    '''<section class="sec g-doc"><div class="wrap g-doc-wrap"><p class="eyebrow">Terms</p><h1 class="display">Terms of use</h1>
+<p>This website is general information about Plex Companies and its divisions. Calculators and benchmarks are illustrative estimates. They are not appraisals, offers, bids, or investment advice. A brokerage relationship starts only when you and the brokerage sign an agreement. Nothing here is an offer to sell a security. Property-management services for owners are described and requested on plexpropertymanagement.com.</p>
+<p>Questions: <a href="mailto:info@plexmanagement.com">info@plexmanagement.com</a> or <a href="tel:+18889099718">(888) 909-9718</a>.</p>
+</div></section>''')
+PUB.finalize()
 print('built')

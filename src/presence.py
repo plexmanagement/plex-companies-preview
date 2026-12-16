@@ -98,10 +98,12 @@ def _ext(href, text, cls='btn ghost'):
     return f'<a class="{cls}" href="{href}" rel="noopener">{text} {ARROW}</a>'
 
 def _head_extra(path, title, desc, key, ld, faq_items):
-    img = f'{BASE_URL}assets/brand/{key}-og.jpg'; url = BASE_URL + path
-    return (f'<link rel="canonical" href="{url}"><meta property="og:url" content="{url}"><meta property="og:site_name" content="Plex Companies">'
+    import site_config as SC
+    img = f'{BASE_URL}assets/brand/{key}-og.jpg'; url = SC.public_url(path)
+    graph = ld + ([faq_ld(faq_items)] if faq_items else [])
+    return (f'<meta property="og:url" content="{url}"><meta property="og:site_name" content="Plex Companies">'
             f'<meta name="twitter:title" content="{esc(title)}"><meta name="twitter:description" content="{esc(desc)}">'
-            + jsonld(ld + [faq_ld(faq_items)]))
+            + jsonld(graph))
 
 # --------------------------------------------------------------------------- PROPERTY MANAGEMENT
 PM_NT_CITIES = ['Frisco', 'Plano', 'Prosper', 'McKinney', 'Allen', 'Celina', 'Carrollton', 'The Colony', 'Little Elm', 'Lewisville', 'Denton', 'Flower Mound']
@@ -114,77 +116,46 @@ PM_FAQ = [
  ('Can Plex also help me renovate, sell, or build?', 'Yes. Plex Contracting can scope and budget renovations and turns, Plex Real Estate can compare a sale, a cash offer, and holding, and Plex Development works with owners on sites. Any relationship between Plex companies on a transaction is disclosed to you in writing.'),
 ]
 
+def _ppm(contact=False):
+    import site_config as SC
+    return SC.ppm_href('property-management.html', contact=contact)
+
 def pm_body():
+    consult, visit = _ppm(True), _ppm(False)
     off = (f'<aside class="mk-office pr-offices" aria-label="Plex Property Management offices"><p class="g-k">Two local offices</p><h2>Frisco and Grand Forks</h2>'
            f'<address><b>Frisco, TX</b><br>5 Cowboys Way #300, Frisco, TX 75034<br>At The Star<br><a class="mk-tel sm" href="tel:+14692244515">(469) 224-4515</a></address>'
            f'<address><b>Grand Forks, ND</b><br>510 N Washington St, Suite 4, Grand Forks, ND 58203<br><a class="mk-tel sm" href="tel:+17013569909">(701) 356-9909</a></address>'
            f'<p class="mk-sub">Toll-free <a href="tel:+18889099718">(888) 909-9718</a></p></aside>')
     hero = _hero('Plex Property Management · Since 2018',
-                 'Property management, run by people who <em>own property too</em>.',
-                 'Leasing, rent collection, maintenance, compliance, and owner reporting for residential, multifamily, commercial, and industrial property in North Texas and North Dakota. Plex owns commercial buildings and operates businesses inside them, and manages every property type for other owners to the same standard.',
-                 btn(START, 'Request a management review') + _ext(PM_SITE, 'Visit plexpropertymanagement.com'), off)
-    # positioning by market
-    nt_chips = ''.join(f'<span>{c}</span>' for c in PM_NT_CITIES) + '<span>and more</span>'
-    nd_chips = ''.join(f'<span>{c}</span>' for c in ['Grand Forks', 'Fargo', 'West Fargo', 'Greater Grand Forks area', 'Red River Valley (commercial)'])
-    def card(i, mk, who, pts, chips, hint):
-        m = MK.MARKETS[mk]
-        return (f'<article class="pr-mk rv d{i}"><p class="g-k">Market {m["num"]} · {m["badge"]}</p><h3>{m["name"]}</h3><p class="pr-who">{who}</p>'
-                f'<ul>{"".join(f"<li>{p}</li>" for p in pts)}</ul><div class="chips pr-chips">{chips}</div>'
-                f'<p class="pr-office">{m["city"]} office · <a href="tel:{m["office"][3]}">{m["office"][2]}</a></p><p class="pr-hint">{hint}</p>'
-                f'<div class="pr-mk-cta"><a class="btn dark sm" href="{START}">Request a management review {ARROW}</a><a class="go" href="{m["path"]}">{m["name"]} market {ARROW}</a></div></article>')
-    pos = (f'<section class="sec paper pr-bym" id="positioning" aria-labelledby="pmp-h"><div class="wrap">'
-           f'{head("01", "Who we serve", "Built for the buildings that need <em>real</em> attention.", "Plex manages every property type. In each market, the focus is where an owner’s thinking and a local team make the biggest difference.").replace("<h2 ", "<h2 id=\"pmp-h\" ")}'
-           f'<div class="pr-mk-grid">'
-           + card(0, 'nt', 'Owners of apartment buildings and small commercial property across Collin, Denton, and Dallas counties.',
-                  ['Focus: 5–49 unit apartment buildings and small commercial (strip retail, flex, shop, and single-tenant industrial).',
-                   'Investors with several houses or 2–4 unit properties are welcome too.',
-                   'Owners who live out of the area see everything in the owner portal.'], nt_chips,
-                  'On the form, choose <b>Frisco / North Texas</b> as the market and <b>Lease and manage a property</b> as the goal.')
-           + card(1, 'nd', 'Rental owners in Grand Forks, Fargo, West Fargo, and the greater Grand Forks area.',
-                  ['Every kind of rental: houses, 2–4 unit properties, small apartment buildings, and commercial across the Red River Valley.',
-                   'A local team in the downtown Grand Forks office for leasing, maintenance, and day-to-day care.',
-                   'Maintenance planned around North Dakota seasons, with the owner portal for owners who are out of town.'], nd_chips,
-                  'On the form, choose <b>Grand Forks, ND</b> as the market and <b>Lease and manage a property</b> as the goal.')
-           + '</div></div></section>')
-    svc = _svc_grid([
-        ('Leasing and tenant placement', 'Marketing, showings, and tenant screening (credit, background, income, and rental history), with compliant leases. You review the candidates and choose with confidence.'),
-        ('Rent collection and reporting', 'Rent collection, owner statements, and financial reporting, available any time in the 24/7 owner portal.'),
-        ('Maintenance and vendors', 'Maintenance requests, vendor coordination, and tenant communication handled by the local team. Turns and repairs can run through Plex Contracting.'),
-        ('Compliance and fair housing', 'Leases, notices, and daily operations handled with fair housing and local rules in mind. Plex is an Equal Housing Opportunity business.'),
-        ('Multifamily and commercial operations', 'Building-level operations for apartments and for office, retail, flex, and industrial property: lease administration, recoveries, and owner reporting.'),
-        ('Renovation and capital planning', 'When a building needs more than upkeep, Plex Contracting scopes and budgets the work line by line, so capital decisions are made with real numbers.'),
-    ])
+                 'Property management, with the full site <em>one click</em> away.',
+                 'Plex manages residential, multifamily, commercial, and industrial property in North Texas and North Dakota. This page is the short overview. Owner consultations and the day-to-day management site live on plexpropertymanagement.com.',
+                 btn(consult, 'Schedule your management consultation.') + _ext(visit, 'Visit plexpropertymanagement.com'), off)
     types = ''.join(f'<li><b>{t}</b><span>{d}</span></li>' for t, d in [
-        ('Residential', 'Single-family homes, condos, and 2–4 unit properties.'),
-        ('Multifamily', 'Apartment buildings from 5 units up.'),
+        ('Residential', 'Houses, condos, and 2–4 unit properties.'),
+        ('Multifamily', 'Apartment buildings.'),
         ('Commercial', 'Office, retail, and flex space.'),
-        ('Industrial', 'Warehouses, shop buildings, and NNN industrial.')])
-    svc_s = (f'<section class="sec pr-svc" id="services" aria-labelledby="pms-h"><div class="wrap">'
-             f'{head("02", "Services", "Everything the property needs, <em>in one place</em>.", "One local team and one owner portal for the whole life of the lease.").replace("<h2 ", "<h2 id=\"pms-h\" ")}'
-             f'{svc}<ul class="pr-types rv" aria-label="Property types we manage">{types}</ul></div></section>')
-    pl = plan('03', 'How it works', 'Four steps from <em>first call</em> to a managed property.',
-              [('Owners who own too', 'Plex owns commercial buildings and operates businesses inside them, so advice comes from the owner’s side of the table.'),
-               ('One portal, one picture', 'A 24/7 owner portal for statements, payments, and portfolio oversight, for one property or many.'),
-               ('Construction on call', 'Turns, repairs, and capital work can run through Plex Contracting, so the team that manages the building can also renovate it.'),
-               ('Two local offices', 'Frisco and Grand Forks, with local teams for each market.')],
-              [('Share the property', 'Tell us the address, the property type, and what you want from it. Use the Plex Strategy Conversation form or call the nearest office.'),
-               ('Meet your team', 'A local Plex team member reviews the property and its rent potential, then talks through pricing, presentation, and any small improvements worth making.'),
-               ('Place the tenant', 'We market the property, run showings, screen applicants, and prepare a compliant lease. You review the candidates.'),
-               ('We manage the rest', 'Rent collection, maintenance, tenant communication, compliance, and reporting, with everything visible in your owner portal.')],
-              btn(START, 'Request a management review'), _ext(PM_SITE, 'See plexpropertymanagement.com'), dark=True)
+        ('Industrial', 'Warehouses, shop buildings, and industrial property.')])
+    who = (f'<section class="sec paper" id="who" aria-labelledby="pmp-h"><div class="wrap">'
+           f'{head("01", "Who we serve", "Four property types. <em>Two</em> markets.", "The overview is here. Pricing, owner portal, and the consultation itself are on plexpropertymanagement.com.").replace("<h2 ", "<h2 id=\"pmp-h\" ")}'
+           f'<ul class="pr-types rv" aria-label="Property types">{types}</ul></div></section>')
+    markets = (f'<section class="sec" id="markets" aria-labelledby="pmm-h"><div class="wrap">'
+               f'{head("02", "Markets", "Frisco and <em>Grand Forks</em>.", "Local offices already on this site. The management engagement starts on the flagship site.").replace("<h2 ", "<h2 id=\"pmm-h\" ")}'
+               f'<div class="pr-mk-grid">'
+               f'<article class="pr-mk rv"><p class="g-k">Market 01 · Headquarters</p><h3>North Texas</h3><p class="pr-who">Collin, Denton, and Dallas counties, from the Frisco office at The Star.</p><p class="pr-office">5 Cowboys Way #300, Frisco, TX 75034 · <a href="tel:+14692244515">(469) 224-4515</a></p><a class="go" href="north-texas.html">North Texas market {ARROW}</a></article>'
+               f'<article class="pr-mk rv"><p class="g-k">Market 02 · Grand Forks</p><h3>North Dakota</h3><p class="pr-who">Grand Forks, Fargo, West Fargo, and the greater Grand Forks area, from the downtown Grand Forks office.</p><p class="pr-office">510 N Washington St, Suite 4, Grand Forks, ND 58203 · <a href="tel:+17013569909">(701) 356-9909</a></p><a class="go" href="north-dakota.html">North Dakota market {ARROW}</a></article>'
+               f'</div></div></section>')
     fx = cross([
-        ('Selling instead', 'Plex Real Estate', 'Not sure whether to keep it? Compare a retail sale, an as-is cash offer, and holding, with the numbers side by side.', 'real-estate.html#intake', 'Get a 3-Option Review'),
-        ('Renovate or turn', 'Plex Contracting', 'Turns, rehabs, and capital projects scoped line by line by the team that builds what Plex manages.', 'contracting.html#bid', 'Request an estimate'),
-        ('New projects', 'Plex Development', 'Plex rents and operating costs underwrite every Plex Development pro forma, and stabilized projects return to management.', 'development.html#submit', 'Submit a site'),
-        ('Commercial tenants', 'Plex Hospitality', 'Plex owns commercial buildings and operates restaurants and bars. See the venues Plex runs.', 'hospitality.html', 'Meet the venues')])
-    legal = ('<section class="sec tight pr-legal" id="licensing" aria-labelledby="pml-h"><div class="wrap"><div class="pr-legal-in rv"><p class="eyebrow">Licensing and memberships</p>'
-             '<h2 class="h3" id="pml-h">Licensed brokerage, fair housing, and local associations.</h2>'
-             '<p>Plex Real Estate is a licensed real estate brokerage in Texas and North Dakota. The full brokerage disclosures, the Texas Real Estate Commission notices, and our association and fair housing memberships are in the footer of every page.</p>'
-             + _ph('The license number and legal entity name for Plex Property Management in each state will appear here once confirmed for publication.')
-             + '</div></div></section>')
-    fq = faq(PM_FAQ, 'FAQ', 'Questions owners <em>actually</em> ask.', 'If yours isn’t here, ask it in your first conversation. Fees are always covered in writing before you commit.')
-    ct = contact_strip('Own property in North Texas or North Dakota? <em>Let’s talk.</em>', 'Call the nearest office, or start a conversation and we will route you to the right Plex team. Typical response within one business day.', START, 'Request a management review')
-    return hero + _band('property-management') + pos + svc_s + pl + fx + legal + fq + ct
+        ('Selling instead', 'Plex Real Estate', 'Compare a retail sale, an as-is cash offer, and holding, side by side.', 'real-estate.html#intake', 'Get a 3-Option Review'),
+        ('Renovate or turn', 'Plex Contracting', 'Turns and capital work can be scoped by the contracting team.', 'contracting.html#bid', 'Request an estimate'),
+        ('New projects', 'Plex Development', 'Bring a site. Stabilized projects can return to management.', 'development.html#submit', 'Submit a site'),
+        ('Venues', 'Plex Hospitality', 'See the restaurants and bars Plex operates in North Dakota.', 'hospitality.html', 'Meet the venues')])
+    ct = (f'<section class="sec tight g-contact" id="contact"><div class="wrap g-contact-in"><div class="rv"><p class="eyebrow">Owners</p>'
+          f'<h2 class="h2">Schedule the conversation on <em>the flagship site</em>.</h2>'
+          f'<p class="lede">plexpropertymanagement.com is where owner consultations are booked. This page does not take a management application.</p></div>'
+          f'<div class="rv d1"><div class="cta-row">{btn(consult, "Schedule your management consultation.")}{_ext(visit, "Visit plexpropertymanagement.com")}</div>'
+          f'<ul class="contact-list"><li><span>Toll-free</span><a href="tel:+18889099718">(888) 909-9718</a></li>'
+          f'<li><span>Email</span><a href="mailto:info@plexmanagement.com">info@plexmanagement.com</a></li></ul></div></div></section>')
+    return hero + _band('property-management') + who + markets + fx + ct
 
 # --------------------------------------------------------------------------- HOSPITALITY
 VENUE_DISCLAIMER = 'Hours and phone numbers are copied from each venue’s own website and can change. Please confirm with the venue before you visit.'
@@ -210,7 +181,7 @@ HOSP_FAQ = [
  ('What is a management partnership?', 'A working arrangement where Plex Hospitality helps run the day-to-day operation of your bar or restaurant alongside you. Every partnership is scoped case by case, and the structure is agreed in writing before anything starts.'),
  ('Can I use Silent Partner OS without a partnership?', 'That is the intent. Silent Partner OS is the operating system Plex built for its own venues, and onboarding for outside operators is by request while it opens up. Some capabilities are live at Plex’s venues today and others are marked coming soon on the Silent Partner OS page.'),
  ('Where are the venues, and what are the hours?', 'Addresses, phones, and hours are listed on this page, copied from each venue’s own website. Hours can change, so check the venue’s site before you visit.'),
- ('Is there a Plex Hospitality venue in North Texas?', 'Not today. Plex Hospitality’s venues are in North Dakota. Operators in North Texas can still work with Plex Hospitality on consulting, operations support, and Silent Partner OS. Plex Contracting builds restaurant and commercial finish-outs there, and Plex Real Estate and Plex Property Management work with owners and tenants on space.'),
+ ('Is there a Plex Hospitality venue in North Texas?', 'Not today. Plex Hospitality’s venues are in North Dakota. Plex Contracting builds restaurant and commercial finish-outs in North Texas, and Plex Real Estate and Plex Property Management work with owners and tenants on space.'),
  ('How do I order, reserve, or book catering?', 'Contact the venue directly. Each venue’s website and phone number are on this page. Plex Hospitality does not take guest orders.'),
  ('Can Plex build out my restaurant or bar space?', 'Yes. Plex Contracting handles restaurant and commercial tenant finish-outs in both markets, with a line-by-line budget before you commit. Start with a Scope &amp; Budget Session.'),
  ('Who do I contact about partnerships, space, or something else?', 'Call the Plex office in Grand Forks at (701) 356-9909 or the Frisco office at (469) 224-4515, email info@plexmanagement.com, or start a conversation. Typical response within one business day.'),
@@ -231,12 +202,11 @@ def _venue_card(v):
 def hosp_body():
     aside = ('<aside class="mk-office pr-offices" aria-label="Plex Hospitality at a glance"><p class="g-k">At a glance</p><h2>Based in North Dakota</h2>'
              '<address>Varsity Ice House · Grand Forks<br>The Loft Bar · Grand Forks<br>Deek’s Pizza · Grand Forks, Fargo, West Fargo</address>'
-             '<p class="mk-sub">Operators and partners: <a href="#operators">consulting, operations support, management partnerships, and Silent Partner OS</a>.</p>'
-             '<p class="mk-sub">Business inquiries: Grand Forks office <a href="tel:+17013569909">(701) 356-9909</a></p></aside>')
+             '<p class="mk-sub">Guest questions go to the venue. Business inquiries: Grand Forks office <a href="tel:+17013569909">(701) 356-9909</a></p></aside>')
     hero = _hero('Plex Hospitality · North Dakota',
                  'Neighborhood restaurants and bars, run to <em>one standard</em>.',
-                 'Plex Hospitality is the operating company for Plex’s restaurant and bar brands: Varsity Ice House and The Loft Bar on Demers Ave in Grand Forks, and Deek’s Pizza in Grand Forks, Fargo, and West Fargo. Every venue keeps its own name and character. Plex keeps the operation steady behind it, and now works with outside operators and partners too.',
-                 btn('#venues', 'Meet the venues') + btn('#operators', 'For operators and partners', 'ghost'), aside)
+                 'Plex Hospitality is the operating company for Plex’s restaurant and bar brands: Varsity Ice House and The Loft Bar on Demers Ave in Grand Forks, and Deek’s Pizza in Grand Forks, Fargo, and West Fargo. Every venue keeps its own name and character. Plex keeps the operation steady behind it.',
+                 btn('#venues', 'Meet the venues'), aside)
     pos = (f'<section class="sec paper pr-bym" id="positioning" aria-labelledby="hp-h"><div class="wrap">'
            f'{head("01", "Where we operate", "A North Dakota operator, <em>with Plex behind it</em>.", "Plex Hospitality runs venues that guests actually visit, on real property, as one part of the Plex cycle.").replace("<h2 ", "<h2 id=\"hp-h\" ")}'
            '<div class="pr-mk-grid">'
@@ -245,7 +215,7 @@ def hosp_body():
            '<p class="pr-office">Grand Forks office · <a href="tel:+17013569909">(701) 356-9909</a></p>'
            f'<div class="pr-mk-cta"><a class="btn dark sm" href="#venues">Meet the venues {ARROW}</a><a class="go" href="north-dakota.html">North Dakota market {ARROW}</a></div></article>'
            '<article class="pr-mk rv d1"><p class="g-k">Market 01 · Headquarters</p><h3>North Texas</h3><p class="pr-who">Restaurant and bar operators, tenants, and owners in Frisco and North Texas.</p>'
-           '<ul><li>There is no Plex Hospitality venue in North Texas today. Operators here can still work with Plex Hospitality on consulting, operations support, and Silent Partner OS.</li><li>Plex Contracting builds restaurant and commercial tenant finish-outs in North Texas.</li><li>Plex Real Estate and Plex Property Management work with owners and tenants on restaurant and retail space.</li></ul>'
+           '<ul><li>There is no Plex Hospitality venue in North Texas today. The venues are in North Dakota.</li><li>Plex Contracting builds restaurant and commercial tenant finish-outs in North Texas.</li><li>Plex Real Estate and Plex Property Management work with owners and tenants on restaurant and retail space.</li></ul>'
            '<p class="pr-office">Frisco office · <a href="tel:+14692244515">(469) 224-4515</a></p>'
            f'<div class="pr-mk-cta"><a class="btn dark sm" href="contracting.html#bid">Request a finish-out estimate {ARROW}</a><a class="go" href="north-texas.html">North Texas market {ARROW}</a></div></article>'
            '</div></div></section>')
@@ -277,29 +247,29 @@ def hosp_body():
         ('Systems and reporting', 'Shared systems and clear reporting, so owners and managers see how each venue is doing.')])
     svc_s = (f'<section class="sec pr-svc" id="services" aria-labelledby="hs-h"><div class="wrap">'
              f'{head("04", "Behind the venues", "What Plex does <em>behind the scenes</em>.", "Guests see the venue. Plex handles the operating company behind it.").replace("<h2 ", "<h2 id=\"hs-h\" ")}{svc}</div></section>')
-    pl = plan('05', 'How it works', 'Four steps from <em>first call</em> to a steadier operation.',
-              [('Operators first', 'Plex runs its own restaurants and bars, so every conversation starts from how a venue actually operates.'),
-               ('Tools we use ourselves', 'Silent Partner OS was built to run Varsity Ice House and The Loft Bar, so what we offer is what we rely on.'),
-               ('Local and connected', 'A downtown Grand Forks office and a Frisco office, plus Plex companies for space and build-outs.')],
-              [('Start a conversation', 'Tell us about your venue or idea: what you run, what is working, and where you want help. Call an office or use the form.'),
-               ('Review the operation', 'We look at the concept, the team, and the numbers with you, then agree on the right scope: consulting, operations support, a management partnership, or Silent Partner OS.'),
-               ('Set it up', 'Routines, schedules, and reporting go in place, with Silent Partner OS onboarding if you choose it. Need space or a build-out? Plex Real Estate and Plex Contracting handle that.'),
-               ('Operate with support', 'Plex Hospitality stays involved at the level you agreed, from periodic reviews to day-to-day management.')],
-              btn(START, 'Start a conversation'), btn('silent-partner-os.html', 'Explore Silent Partner OS', 'ghost'), dark=True)
+    pl = plan('04', 'Visiting', 'Start with the <em>venue</em>.',
+              [('Its own name', 'Each venue keeps its own name, menu, and hours.'),
+               ('Confirm before you go', 'Hours and phones are copied from the venue’s site and can change.'),
+               ('Plex behind it', 'Plex Hospitality is the operating company. Guests still call the venue.')],
+              [('Pick the venue', 'Addresses, phones, and hours are on this page.'),
+               ('Use the venue’s site', 'Menus, ordering, and reservations stay on the venue’s own website.'),
+               ('Business, not a guest order', 'For a Plex business question, call the Grand Forks or Frisco office or email info@plexmanagement.com.')],
+              btn('#venues', 'Meet the venues'), btn('north-dakota.html#venues', 'North Dakota market', 'ghost'), dark=True)
     fx = cross([
         ('Build it', 'Plex Contracting', 'Restaurant and commercial tenant finish-outs, budgeted line by line and reported weekly.', 'contracting.html#bid', 'Request an estimate'),
         ('Find the space', 'Plex Real Estate', 'Buying or leasing space for a restaurant or bar? Compare your options with an owner-first team.', 'real-estate.html#intake', 'Get a 3-Option Review'),
         ('Plan the project', 'Plex Development', 'Food-and-beverage space is part of many mixed-use projects. Bring a site or a partnership idea.', 'development.html#submit', 'Submit a site'),
         ('Manage the building', 'Plex Property Management', 'Leasing, maintenance, and reporting for the buildings around the venues.', 'property-management.html', 'Explore Property Management')])
-    fq = faq(HOSP_FAQ, 'FAQ', 'Questions guests and partners <em>actually</em> ask.', 'For orders and reservations, contact the venue. For operator partnerships, Silent Partner OS, space, or finish-outs, talk to the Plex team.')
-    ct = contact_strip('Operating a venue, or planning one? <em>Talk to Plex.</em>', 'Guests: call the venue directly (numbers above). Operators and partners: call the Grand Forks or Frisco office, email us, or start a conversation. Typical response within one business day.', START, 'Start a conversation')
-    return hero + _band('hospitality') + pos + ven + ops + svc_s + pl + fx + fq + ct
+    guest_faq = [q for q in HOSP_FAQ if 'Silent Partner' not in q[0] and 'outside operators' not in q[0].lower() and 'consulting' not in q[0].lower() and 'partnership' not in q[0].lower()]
+    fq = faq(guest_faq, 'FAQ', 'Questions guests <em>actually</em> ask.', 'For orders and reservations, contact the venue. For a Plex business question, call an office or email info@plexmanagement.com.')
+    ct = contact_strip('A question for Plex, not a guest order? <em>Call the office.</em>', 'Guests: call the venue directly (numbers above). Business inquiries: Grand Forks or Frisco office, or info@plexmanagement.com. Typical response within one business day.', '#venues', 'Meet the venues')
+    return hero + _band('hospitality') + pos + ven + svc_s + pl + fx + fq + ct
 
 # --------------------------------------------------------------------------- build
-PM_T = 'Property Management in North Texas & North Dakota | Plex Property Management · Frisco, Grand Forks & Fargo'
-PM_D = 'Residential, multifamily, commercial, and industrial property management from Plex, with offices in Frisco, TX and Grand Forks, ND. Leasing, rent collection, maintenance, and a 24/7 owner portal. Operating since 2018.'
+PM_T = 'Property Management Overview | Plex Companies · North Texas & North Dakota'
+PM_D = 'A short overview of Plex property management in Frisco and Grand Forks. Owner consultations are booked on plexpropertymanagement.com.'
 HO_T = 'Plex Hospitality | Restaurants & Bars in Grand Forks, Fargo & West Fargo, ND'
-HO_D = 'Plex Hospitality is the operating company behind Varsity Ice House, The Loft Bar, and Deek’s Pizza in North Dakota. Venue addresses, phones, and hours, plus consulting, operations support, and partnerships for outside operators, and Silent Partner OS.'
+HO_D = 'Plex Hospitality operates Varsity Ice House, The Loft Bar, and Deek’s Pizza in North Dakota. Addresses, phones, and hours for each venue.'
 
 def _venue_ld():
     ld = []
@@ -314,9 +284,12 @@ def _venue_ld():
     return ld
 
 def build(shell, logo_img):
+    import site_config as SC
     shell('property-management.html', PM_T, PM_D, pm_body(), robots='', sub='Property Management',
+          cta=(SC.ppm_href('property-management.html', contact=True), 'Schedule your management consultation.'),
           extra=_head_extra('property-management.html', PM_T, PM_D, 'plex-property-management',
-                            [ORG] + offices('LocalBusiness', 'Plex Property Management', BASE_URL + 'property-management.html', 'Residential, multifamily, commercial, and industrial property management in North Texas and North Dakota.'), PM_FAQ))
+                            [ORG] + offices(['LocalBusiness'], 'Plex Property Management', SC.public_url('property-management.html'), 'Overview of property management in North Texas and North Dakota. Owner consultations are on plexpropertymanagement.com.'), []))
+    guest_faq = [q for q in HOSP_FAQ if 'Silent Partner' not in q[0] and 'consulting' not in q[0].lower() and 'partnership' not in q[0].lower() and 'outside' not in q[0].lower()]
     shell('hospitality.html', HO_T, HO_D, hosp_body(), robots='', sub='Hospitality',
           extra=_head_extra('hospitality.html', HO_T, HO_D, 'plex-hospitality',
-                            [ORG, {'@type': 'Organization', 'name': 'Plex Hospitality', 'url': BASE_URL + 'hospitality.html', 'parentOrganization': {'@id': BASE_URL + '#org'}, 'subOrganization': _venue_ld()}], HOSP_FAQ))
+                            [ORG, {'@type': 'Organization', 'name': 'Plex Hospitality', 'url': SC.public_url('hospitality.html'), 'parentOrganization': {'@id': BASE_URL + '#org'}, 'subOrganization': _venue_ld()}], guest_faq))
