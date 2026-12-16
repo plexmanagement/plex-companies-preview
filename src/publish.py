@@ -128,6 +128,11 @@ def finalize():
     for name in ('styles.css', 'leads.js', 'app.js', 'growth.js', 'spos.js'):
         shutil.copy2(os.path.join(ROOT, name), os.path.join(OUT, name))
     open(os.path.join(OUT, '.nojekyll'), 'w').close()
+    # Custom domain for GitHub Pages. Actions deploys take the domain from
+    # Settings -> Pages, but the published output names plexcompanies.com too.
+    if SC.CUSTOM_DOMAIN:
+        with open(os.path.join(OUT, 'CNAME'), 'w', encoding='utf-8') as f:
+            f.write(SC.CUSTOM_DOMAIN + '\n')
     _robots()
     _sitemap()
     print(f'published {len(WROTE)} pages to site/')
