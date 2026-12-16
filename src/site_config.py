@@ -50,7 +50,9 @@ GA4
     plexcompanies.com measured.
 """
 SITE_BASE_URL = 'https://plexcompanies.com'
-ALLOW_INDEXING = False
+ALLOW_INDEXING = True
+# Written to site/CNAME by src/publish.py. Empty string skips the file.
+CUSTOM_DOMAIN = 'plexcompanies.com'
 
 HUBSPOT_PORTAL_ID = '244677561'
 HUBSPOT_REGION = 'na2'
