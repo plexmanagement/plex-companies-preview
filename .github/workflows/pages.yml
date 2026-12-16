@@ -36,6 +36,10 @@ jobs:
         uses: actions/upload-pages-artifact@v3
         with:
           path: site
+      # Workaround for actions/deploy-pages#451: the artifact lookup can run before the
+      # just-uploaded github-pages artifact is listed and fail with "No artifacts named".
+      - name: Wait for artifact listing
+        run: sleep 20
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
