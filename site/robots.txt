@@ -1,0 +1,4 @@
+# This build is not served on the SITE_BASE_URL host.
+# Disallow until ALLOW_INDEXING is true and the site is rebuilt for plexcompanies.com.
+User-agent: *
+Disallow: /

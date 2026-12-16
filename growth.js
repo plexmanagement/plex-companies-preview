@@ -1,6 +1,6 @@
 /* Plex growth layer: attribution, multi-step lead forms + scoring, gated guides,
    calculator hand-off, sticky bar / exit-intent / scroll offer, dataLayer events.
-   Front-end only: leads are stored in localStorage until the CRM is wired. */
+   Forms post to HubSpot through leads.js. A confirmation is shown only after a real 2xx. */
 (function(){
 'use strict';
 var W=window,D=document;
@@ -42,6 +42,7 @@ function fillHidden(form){
 
 /* ---------- Helpers ---------- */
 function validField(i){
+  if(i.type==='checkbox') return !i.required || i.checked;
   if(i.type==='radio')return !!(i.form||D).querySelector('[name="'+i.name+'"]:checked');
   var v=(i.value||'').trim()!=='';
   if(v&&i.type==='email')v=/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(i.value.trim());
@@ -62,6 +63,13 @@ function validate(scope){
   if(first)first.focus();
   return ok;
 }
+function consentOk(form){
+  var c=form.querySelector('input[name="consent"]');
+  if(!c||!c.required||c.checked) return true;
+  var f=c.closest('.field'); if(f) f.classList.add('invalid');
+  c.focus();
+  return false;
+}
 function score(form,base){
   var pts=base||0;
   $$('input[data-pts]:checked',form).forEach(function(i){pts+=+i.getAttribute('data-pts')});
@@ -71,17 +79,17 @@ function score(form,base){
 }
 function collect(form){var f={};new FormData(form).forEach(function(v,k){if(k==='company_website'||k==='first_touch'||k==='last_touch')return;f[k]=typeof v==='string'?v.trim():v});return f}
 function refId(){return 'PLX-'+Date.now().toString(36).toUpperCase().slice(-6)}
-function sendToCRM(payload){
-  // TODO: wire to HubSpot form endpoint
-  // POST https://api.hsforms.com/submissions/v3/integration/submit/{PORTAL_ID}/{FORM_GUID}
-  // body: {fields:[{name,value}...] from payload.fields + lead_score/lead_tier/attribution,
-  //        context:{pageUri:payload.page_url,pageName:document.title,hutk:<hubspotutk cookie>}}
-  // Map one FORM_GUID per payload.form_id (see /marketing/ playbook). Keep this front-end only until IDs are supplied.
-  return payload;
-}
-function saveLead(payload){
-  var all=LS.get('plex_leads',[]);all.push(payload);LS.set('plex_leads',all.slice(-50));
-  W.__plexLastLead=payload;SS.set('plex_converted','1');sendToCRM(payload);
+function deliver(form, info){
+  var box=form.querySelector('.form-error');
+  if(box) box.hidden=true;
+  if(!W.PlexLeads) return Promise.reject(new Error('missing'));
+  return W.PlexLeads.submit(form, info).then(function(res){
+    if(res && !res.ignored) SS.set('plex_converted','1');
+    return res;
+  }).catch(function(err){
+    W.PlexLeads.showError(form);
+    throw err;
+  });
 }
 
 /* ---------- Calculator usage + snapshot ---------- */
@@ -136,20 +144,22 @@ $$('[data-gform]').forEach(function(card){
   form.addEventListener('submit',function(e){
     e.preventDefault();
     if(cur<steps.length-1){next.click();return}
-    if(!validate(steps[cur]))return;
+    if(!validate(steps[cur])||!consentOk(form))return;
     if(form.querySelector('[name="company_website"]').value)return; // honeypot
+    if(form.dataset.sending==='1') return;
+    form.dataset.sending='1';
     fillHidden(form);
     var sc=score(form),ref=refId();
-    var payload={id:ref,form_id:id,brand:meta.brand,offer:meta.offer,fields:collect(form),lead_score:sc.score,lead_tier:sc.tier,
-      attribution:attribution(),calc_snapshot:calcUsed?snapshot():null,page_url:location.href.split('#')[0],submitted_at:new Date().toISOString()};
-    saveLead(payload);
-    track('submit_lead',{form_id:id,brand:meta.brand,offer:meta.offer,lead_tier:sc.tier,lead_score:sc.score});
-    form.hidden=true;card.classList.add('g-done');
-    var th=card.querySelector('.g-thanks');th.hidden=false;
-    $$('.g-tier',th).forEach(function(t){t.hidden=t.getAttribute('data-tier')!==sc.tier});
-    th.setAttribute('data-tier',sc.tier);
-    var r=th.querySelector('.ref');if(r)r.textContent='Reference '+ref;
-    th.focus({preventScroll:true});var top=card.getBoundingClientRect().top;if(top<0||top>innerHeight*.6)card.scrollIntoView({block:'start'});
+    deliver(form,{formId:id,brand:meta.brand,offer:meta.offer,score:sc.score,tier:sc.tier}).then(function(res){
+      if(!res||res.ignored) return;
+      track('submit_lead',{form_id:id,brand:meta.brand,offer:meta.offer,lead_tier:sc.tier,lead_score:sc.score});
+      form.hidden=true;card.classList.add('g-done');
+      var th=card.querySelector('.g-thanks');th.hidden=false;
+      $$('.g-tier',th).forEach(function(t){t.hidden=t.getAttribute('data-tier')!==sc.tier});
+      th.setAttribute('data-tier',sc.tier);
+      var r=th.querySelector('.ref');if(r)r.textContent='Reference '+ref;
+      th.focus({preventScroll:true});var top=card.getBoundingClientRect().top;if(top<0||top>innerHeight*.6)card.scrollIntoView({block:'start'});
+    }).catch(function(){}).then(function(){form.dataset.sending='';});
   });
 });
 
@@ -158,14 +168,17 @@ $$('[data-handoff]').forEach(function(box){
   var form=box.querySelector('form'),tool=box.getAttribute('data-handoff');fillHidden(form);
   form.addEventListener('input',function(e){var f=e.target.closest('.field');if(f)f.classList.remove('invalid')});
   form.addEventListener('submit',function(e){
-    e.preventDefault();if(!validate(form))return;if(form.querySelector('[name="company_website"]').value)return;
+    e.preventDefault();if(!validate(form)||!consentOk(form))return;if(form.dataset.sending==='1')return;
+    if(form.querySelector('[name="company_website"]').value)return;
+    form.dataset.sending='1';
     fillHidden(form);var snap=snapshot(),sc=score(form,+box.getAttribute('data-base')||0),ref=refId();
-    saveLead({id:ref,form_id:'handoff-'+tool,brand:tool,offer:'Calculator hand-off',fields:collect(form),lead_score:sc.score,lead_tier:sc.tier,
-      attribution:attribution(),calc_snapshot:snap,page_url:location.href.split('#')[0],submitted_at:new Date().toISOString()});
-    track('submit_lead',{form_id:'handoff-'+tool,brand:tool,offer:'Calculator hand-off',lead_tier:sc.tier,lead_score:sc.score});
-    var th=box.querySelector('.g-thanks'),dl=th.querySelector('.g-snap');dl.innerHTML='';
-    if(snap)Object.keys(snap.outputs).forEach(function(k){var dt=D.createElement('dt'),dd=D.createElement('dd');dt.textContent=k;dd.textContent=snap.outputs[k];dl.appendChild(dt);dl.appendChild(dd)});
-    th.querySelector('.ref').textContent='Reference '+ref;form.hidden=true;th.hidden=false;box.classList.add('g-done');th.focus({preventScroll:true});
+    deliver(form,{formId:'handoff-'+tool,brand:tool,offer:'Calculator hand-off',score:sc.score,tier:sc.tier}).then(function(res){
+      if(!res||res.ignored) return;
+      track('submit_lead',{form_id:'handoff-'+tool,brand:tool,offer:'Calculator hand-off',lead_tier:sc.tier,lead_score:sc.score});
+      var th=box.querySelector('.g-thanks'),dl=th.querySelector('.g-snap');dl.innerHTML='';
+      if(snap)Object.keys(snap.outputs).forEach(function(k){var dt=D.createElement('dt'),dd=D.createElement('dd');dt.textContent=k;dd.textContent=snap.outputs[k];dl.appendChild(dt);dl.appendChild(dd)});
+      th.querySelector('.ref').textContent='Reference '+ref;form.hidden=true;th.hidden=false;box.classList.add('g-done');th.focus({preventScroll:true});
+    }).catch(function(){}).then(function(){form.dataset.sending='';});
   });
 });
 
@@ -188,13 +201,16 @@ if(mdl){
   var mf=$('#magnet',mdl);
   mf.addEventListener('input',function(e){var f=e.target.closest('.field');if(f)f.classList.remove('invalid')});
   mf.addEventListener('submit',function(e){
-    e.preventDefault();if(!validate(mf))return;if(mf.querySelector('[name="company_website"]').value)return;
+    e.preventDefault();if(!validate(mf)||!consentOk(mf))return;if(mf.dataset.sending==='1')return;
+    if(mf.querySelector('[name="company_website"]').value)return;
+    mf.dataset.sending='1';
     fillHidden(mf);var sc=score(mf),ref=refId(),m=CFG.magnets[curSlug]||{};
-    saveLead({id:ref,form_id:'magnet-'+curSlug,brand:'magnet',offer:m.title,fields:collect(mf),lead_score:sc.score,lead_tier:sc.tier,
-      attribution:attribution(),calc_snapshot:calcUsed?snapshot():null,page_url:location.href.split('#')[0],submitted_at:new Date().toISOString()});
-    var got=LS.get('plex_magnets',[]);if(got.indexOf(curSlug)<0)got.push(curSlug);LS.set('plex_magnets',got);
-    track('download_magnet',{slug:curSlug,lead_tier:sc.tier});track('submit_lead',{form_id:'magnet-'+curSlug,brand:'magnet',offer:m.title,lead_tier:sc.tier,lead_score:sc.score});
-    $('.g-mg-form',mdl).hidden=true;var th=$('.g-thanks',mdl);th.hidden=false;th.querySelector('.ref').textContent='Reference '+ref;th.focus();
+    deliver(mf,{formId:'magnet-'+curSlug,brand:'magnet',offer:m.title||'',score:sc.score,tier:sc.tier}).then(function(res){
+      if(!res||res.ignored) return;
+      var got=LS.get('plex_magnets',[]);if(got.indexOf(curSlug)<0)got.push(curSlug);LS.set('plex_magnets',got);
+      track('download_magnet',{slug:curSlug,lead_tier:sc.tier});track('submit_lead',{form_id:'magnet-'+curSlug,brand:'magnet',offer:m.title,lead_tier:sc.tier,lead_score:sc.score});
+      $('.g-mg-form',mdl).hidden=true;var th=$('.g-thanks',mdl);th.hidden=false;th.querySelector('.ref').textContent='Reference '+ref;th.focus();
+    }).catch(function(){}).then(function(){mf.dataset.sending='';});
   });
   mdl.addEventListener('click',function(e){if(e.target===mdl)mdl.close()});
   $$('[data-gclose]',mdl).forEach(function(b){b.addEventListener('click',function(){mdl.close()})});
@@ -255,5 +271,5 @@ if('IntersectionObserver' in W){
 /* ---------- Print buttons on guides ---------- */
 $$('[data-print]').forEach(function(b){b.addEventListener('click',function(){W.print()})});
 if(/\/guides\//.test(location.pathname))track('view_offer',{offer:'guide_page',slug:location.pathname.split('/').pop(),placement:'guide'});
-W.PlexGrowth={openMagnet:openMagnet,attribution:attribution,leads:function(){return LS.get('plex_leads',[])}};
+W.PlexGrowth={openMagnet:openMagnet,attribution:attribution};
 })();

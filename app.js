@@ -51,7 +51,7 @@ var FLY={
   feeds:[['re','Completed product, lease-ups, and dispositions are marketed through Plex Real Estate.'],['con','Ground-up and repositioning scopes keep Plex Contracting crews loaded and costs benchmarked.'],['pm','Stabilized assets hand off to Plex Property Management and stay managed for the long term.'],['hosp','Food-and-beverage and retail space in a Plex project gives a venue a place to operate.']]},
  pm:{step:'Run the asset',name:'Plex Property Management',role:'The recurring-revenue engine and the platform’s source of truth: live rent rolls, vacancy, and operating costs across every managed door.',href:'property-management.html',cta:'Explore Property Management',
   feeds:[['re','Landlords ready to sell are routed to Plex Real Estate, so the listing team already knows the asset, the tenants, and the numbers.'],['con','Turns, make-ready, and CapEx flow to Plex Contracting at portfolio pricing with standardized finish specs.'],['dev','Actual rents, vacancy, and OpEx underwrite every Plex Development pro forma, so no deal rests on a broker’s projections.'],['hosp','Property management runs the building around the venue: leasing, maintenance, and owner reporting.']]},
- hosp:{step:'Operate venues',name:'Plex Hospitality',role:'The operating arm of the cycle. Plex runs restaurant and bar venues on real property, proof that we run real businesses, not just buildings, and works with outside operators on consulting, operations support, partnerships, and Silent Partner OS.',href:'hospitality.html',cta:'Meet the venues',
+ hosp:{step:'Operate venues',name:'Plex Hospitality',role:'The operating arm of the cycle. Plex runs restaurant and bar venues on real property, proof that we run real businesses, not just buildings.',href:'hospitality.html',cta:'Meet the venues',
   feeds:[['re','Running venues sharpens how we evaluate retail and restaurant space for owners who buy, sell, or lease it.'],['con','Restaurant and bar scopes stay a natural fit for Plex Contracting’s finish-out work.'],['dev','First-hand operating experience informs how food-and-beverage and retail space is programmed in a project.'],['pm','Operating venues keeps the team close to the tenant side of the lease: hours, traffic, deliveries, and upkeep.']]}
 };
 var NAMES={pm:'Property Mgmt',re:'Real Estate',con:'Contracting',dev:'Development',hosp:'Hospitality'};
@@ -82,14 +82,16 @@ if(os){
   var TAX={frisco:0.0245,gf:0.0185};
   var ids=['o-value','o-loan','o-rent','o-rehab'];
   ids.forEach(function(id){bindRange($('#'+id),function(v){return id==='o-rent'?money(v)+'/mo':money(v)})});
+  if($('#o-mgmt')) bindRange($('#o-mgmt'),function(v){return (Math.round(v*10)/10).toString().replace(/\.0$/,'')+'%'});
   var runO=function(){
     var V=+$('#o-value').value,L=+$('#o-loan').value,R=+$('#o-rent').value,H=+$('#o-rehab').value;
+    var mgmtRate=$('#o-mgmt')?(+$('#o-mgmt').value||0)/100:0;
     var retail=V*(1-0.06-0.015)-L-H;
     var offer=V*0.80-H, cash=offer*0.99-L;
     var rate=0.065,term=27,mo=pmt(L,rate,term),debt=mo*12;
     var cum=0,cf1=0;
     for(var y=0;y<5;y++){
-      var gross=R*12*Math.pow(1.03,y),eff=gross*0.95,mgmt=eff*0.08,maint=gross*0.06,tax=V*TAX[market]*Math.pow(1.02,y);
+      var gross=R*12*Math.pow(1.03,y),eff=gross*0.95,mgmt=eff*mgmtRate,maint=gross*0.06,tax=V*TAX[market]*Math.pow(1.02,y);
       var cf=eff-mgmt-maint-tax-(L>0?debt:0);if(y===0)cf1=cf;cum+=cf;
     }
     var paydown=L>0?L-Math.max(0,balanceAfter(L,rate,term,60)):0;
@@ -110,6 +112,7 @@ if(os){
   };
   market=seg($('#o-market'),function(v){market=v;runO()});
   ids.forEach(function(id){$('#'+id).addEventListener('input',runO)});
+  if($('#o-mgmt')) $('#o-mgmt').addEventListener('input',runO);
   runO();
 }
 
@@ -207,15 +210,18 @@ $$('form[data-lead]').forEach(function(f){
       var fl=i.closest('.field');if(fl)fl.classList.toggle('invalid',!v);if(!v)ok=false;
     });
     if(!ok){var first=f.querySelector('.invalid input,.invalid select,.invalid textarea');if(first)first.focus();return}
-    if(f.querySelector('[name="company_website"]').value)return; // honeypot
-    var data={};new FormData(f).forEach(function(v,k){data[k]=v});
-    /* HUBSPOT SWAP POINT — see README.md. Replace the next line with a POST to
-       https://api.hsforms.com/submissions/v3/integration/submit/{PORTAL_ID}/{FORM_GUID} */
-    window.__plexLastLead=data;
-    var card=f.closest('.form-card');var r=card.querySelector('.ref');
-    if(r)r.textContent='Reference PLX-'+Date.now().toString(36).toUpperCase().slice(-6);
-    card.classList.add('sent');
-    var s=card.querySelector('.success');if(s){s.setAttribute('tabindex','-1');s.focus()}
+    var hp=f.querySelector('[name="company_website"]'); if(hp&&hp.value)return;
+    if(!window.PlexLeads) return;
+    if(f.dataset.sending==='1') return;
+    f.dataset.sending='1';
+    var card=f.closest('.form-card');
+    window.PlexLeads.submit(f,{formId:f.id,brand:(f.querySelector('[name=brand]')||{}).value||''}).then(function(res){
+      if(!res||res.ignored) return;
+      var r=card.querySelector('.ref');
+      if(r)r.textContent='Reference PLX-'+Date.now().toString(36).toUpperCase().slice(-6);
+      card.classList.add('sent');
+      var s=card.querySelector('.success');if(s){s.setAttribute('tabindex','-1');s.focus()}
+    }).catch(function(){window.PlexLeads.showError(f)}).then(function(){f.dataset.sending='';});
   });
   $$('input,select,textarea',f).forEach(function(i){i.addEventListener('input',function(){var fl=i.closest('.field');if(fl)fl.classList.remove('invalid')})});
 });

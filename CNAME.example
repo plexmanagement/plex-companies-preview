@@ -1,0 +1,10 @@
+# Do not copy this file to site/CNAME.
+# Do not set a GitHub Pages custom domain in this change.
+#
+# plexcompanies.com is the canonical host (SITE_BASE_URL in src/site_config.py).
+# When DNS is ready and Dylan asks to attach the domain:
+#   1. Create site/CNAME containing exactly this single line:
+#        plexcompanies.com
+#   2. Set the Pages custom domain in the repository settings.
+#   3. Set ALLOW_INDEXING = True in src/site_config.py and rebuild.
+# This repository does not do those steps.

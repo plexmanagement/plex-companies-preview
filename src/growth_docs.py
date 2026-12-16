@@ -231,7 +231,7 @@ def marketing():
 # which brand identity each guide is presented under (matches the eyebrow on each guide)
 GUIDE_BRAND = {'owner-playbook': 'Real Estate', 'rent-vs-sell': 'Real Estate', 'rehab-checklist': 'Contracting', 'site-criteria': 'Development'}
 def build(shell):
+    # The internal playbook (marketing()) stays in this module and is not published.
     for path, slug, fn in GUIDES:
         m = MAGNETS[slug]
-        shell(path, f'{m["title"]} | Plex Companies', m['desc'], fn(), robots='noindex, follow', sub=GUIDE_BRAND[slug])
-    shell('marketing/index.html', 'Plex Growth Playbook (internal)', 'Internal marketing playbook for Plex Companies.', marketing(), robots='noindex, nofollow')
+        shell(path, f'{m["title"]} | Plex Companies', m['desc'], fn(), robots='', sub=GUIDE_BRAND[slug])

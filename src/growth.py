@@ -2,7 +2,8 @@
 lead magnets, calculator hand-off, cross-sell, FAQ + JSON-LD, engagement overlays.
 Builders only. Copy lives in growth_copy.py, guides/playbook in growth_docs.py."""
 import json, html as _h
-BASE_URL = 'https://plexmanagement.github.io/plex-companies-preview/'
+import site_config as SC
+BASE_URL = SC.base_href()
 ARROW = '<svg viewBox="0 0 16 10" width="16" height="10" fill="none" stroke="currentColor" aria-hidden="true"><path d="M0 5h15M11 1l4 4-4 4"/></svg>'
 TIERS = {'hot': 60, 'warm': 30}
 PHONE_PTS = 5
@@ -61,14 +62,15 @@ def contact(notes_label='Anything we should know?', notes_req=False, company=Fal
     return out
 
 HIDDEN_KEYS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'purl', 'ref', 'code', 'hsa_ref',
-               'gclid', 'page_url', 'referrer', 'landing_page', 'first_touch', 'last_touch']
+               'gclid', 'page_url', 'referrer', 'landing_page', 'first_touch', 'last_touch', 'page']
 def hidden(fid, brand, offer):
     h = f'<input type="hidden" name="form_id" value="{fid}"><input type="hidden" name="brand" value="{brand}"><input type="hidden" name="offer" value="{esc(offer)}">'
     h += ''.join(f'<input type="hidden" name="{k}">' for k in HIDDEN_KEYS)
     h += f'<div class="hp" aria-hidden="true"><label for="{fid}-hp">Company website</label><input id="{fid}-hp" name="company_website" tabindex="-1" autocomplete="off"></div>'
     return h
-CONSENT = ('By submitting, you agree Plex may contact you by phone, text, or email about your request. '
-           'Message and data rates may apply. Reply STOP to opt out.')
+CONSENT = ('<div class="field full consent-field"><label class="consent-check"><input type="checkbox" name="consent" value="yes" required> '
+           '<span>I agree Plex may call or text me about this request. Message and data rates may apply. Reply STOP to opt out and HELP for help. Consent is not a condition of any purchase.</span></label> '
+           '<a href="privacy.html">Privacy policy</a><span class="err">Please confirm so we can contact you</span></div>')
 
 def begin(fid, brand): _CUR['fid'] = fid; _CUR['brand'] = brand
 def gform(fid, brand, offer, page, title, sub, steps, submit, thanks, disclaimer='', card_cls=''):
@@ -86,11 +88,12 @@ def gform(fid, brand, offer, page, title, sub, steps, submit, thanks, disclaimer
     after = thanks.get('after', '')
     disc = f'<p class="g-disclaimer">{disclaimer}</p>' if disclaimer else ''
     return f'''<div class="form-card g-card rv d1 {card_cls}" data-gform="{fid}" data-brand="{brand}" data-offer="{esc(offer)}" data-offer-view>
-<form id="{fid}" novalidate aria-label="{esc(title)}">
+<form id="{fid}" data-slot="{SC.FORM_SLOTS.get(fid, '')}" novalidate aria-label="{esc(title)}">
 <h3>{title}</h3><p class="sub">{sub}</p>
 <div class="g-prog"><div class="g-bar" role="progressbar" aria-label="Form progress" aria-valuemin="1" aria-valuemax="{n}" aria-valuenow="1"><i style="width:{100/n:.0f}%"></i></div><p class="g-count" aria-live="polite">Step 1 of {n} · {steps[0][0]}</p><ol class="g-names">{names}</ol></div>
 {hidden(fid, brand, offer)}{st}
-<p class="consent">{CONSENT}</p>{disc}
+{CONSENT}{disc}
+<p class="form-error" role="alert" hidden></p>
 <div class="form-foot g-nav"><button class="btn outline sm" type="button" data-back hidden>Back</button><button class="btn dark" type="button" data-next>Continue {ARROW}</button><button class="btn dark" type="submit" data-submit hidden>{submit} {ARROW}</button><span class="secure">Typically a reply within one business day</span></div>
 </form>
 <div class="g-thanks" hidden role="status" aria-live="polite" tabindex="-1"><svg viewBox="0 0 56 56" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><circle cx="28" cy="28" r="27" opacity=".35"/><path d="M17 29l7 7 15-16"/></svg>
@@ -103,10 +106,11 @@ def handoff(tool, title, sub, button, done):
             + field('phone', 'Phone', 'tel', req=False, auto='tel')
             + field('horizon', 'When are you looking to act?', opts=[('Within 90 days', 30), ('3–12 months', 15), ('Just researching', 0)]))
     FORMS.append((f'handoff-{tool}', tool, title, ''))
+    hid = f'handoff-{tool}'
     return f'''<div class="g-handoff rv" data-handoff="{tool}" data-base="30" data-offer-view>
 <div class="g-handoff-copy"><p class="eyebrow">Keep this analysis</p><h3>{title}</h3><p>{sub}</p></div>
-<form id="handoff-{tool}" novalidate aria-label="{esc(title)}">{hidden(f"handoff-{tool}", tool, title)}<div class="fgrid">{flds}</div>
-<p class="consent">{CONSENT}</p><div class="form-foot"><button class="btn dark" type="submit">{button} {ARROW}</button></div></form>
+<form id="{hid}" data-slot="{SC.FORM_SLOTS.get(hid, '')}" novalidate aria-label="{esc(title)}">{hidden(hid, tool, title)}<div class="fgrid">{flds}</div>
+{CONSENT}<p class="form-error" role="alert" hidden></p><div class="form-foot"><button class="btn dark" type="submit">{button} {ARROW}</button></div></form>
 <div class="g-thanks" hidden role="status" aria-live="polite" tabindex="-1"><h3>{done[0]}</h3><p>{done[1]}</p><p class="g-k">Saved with your request</p><dl class="g-snap"></dl><p class="ref"></p></div></div>'''
 
 # ------------------------------------------------------------------ story blocks
@@ -122,7 +126,7 @@ PROOF_ITEMS = {
  'development': [('2018', 'Operating since'), ('2 offices', 'Frisco, TX (The Star) and Grand Forks, ND'), ('1 business day', 'Typical response to every site submission')],
  'property-management': [('2018', 'Operating since'), ('4 property types', 'Residential, multifamily, commercial, and industrial'), ('2 offices', 'Frisco, TX (The Star) and Grand Forks, ND'), ('24/7', 'Owner portal for statements, payments, and portfolio oversight')],
  'spos': [('2 venues', 'Varsity Ice House and The Loft Bar run on it today'), ('3 tools', 'Connects to Toast, xtraCHEF, and QuickBooks'), ('Daily', 'Night reports are drafted after each close')],
- 'hospitality': [('3 brands', 'Varsity Ice House, The Loft Bar, and Deek’s Pizza'), ('5 locations', 'Grand Forks, Fargo, and West Fargo, ND'), ('Late night', 'Deek’s is open daily until 3am'), ('2 venues', 'Varsity Ice House and The Loft Bar run on Silent Partner OS')],
+ 'hospitality': [('3 brands', 'Varsity Ice House, The Loft Bar, and Deek’s Pizza'), ('5 locations', 'Grand Forks, Fargo, and West Fargo, ND'), ('Late night', 'Deek’s is open daily until 3am'), ('2 bars', 'Varsity Ice House and The Loft Bar on Demers Ave')],
 }
 def proofbar(key):
     items = ''.join(f'<div><dt>{v}</dt><dd>{l}</dd></div>' for v, l in PROOF_ITEMS[key])
@@ -170,18 +174,28 @@ def faq_ld(items):
 FRISCO = {'@type': 'PostalAddress', 'streetAddress': '5 Cowboys Way #300', 'addressLocality': 'Frisco', 'addressRegion': 'TX', 'postalCode': '75034', 'addressCountry': 'US'}
 GF = {'@type': 'PostalAddress', 'streetAddress': '510 N Washington St, Suite 4', 'addressLocality': 'Grand Forks', 'addressRegion': 'ND', 'postalCode': '58203', 'addressCountry': 'US'}
 AREAS = [{'@type': 'City', 'name': n} for n in ['Frisco, TX', 'Plano, TX', 'Prosper, TX', 'McKinney, TX', 'Allen, TX', 'Celina, TX', 'Grand Forks, ND', 'Fargo, ND', 'West Fargo, ND', 'East Grand Forks, MN']]
-ORG = {'@type': 'Organization', '@id': BASE_URL + '#org', 'name': 'Plex Companies', 'url': BASE_URL, 'foundingDate': '2018',
+ORG = {'@type': 'Organization', '@id': BASE_URL + '#org', 'name': 'Plex Companies', 'url': SC.public_url('index.html'), 'foundingDate': '2018',
        'email': 'info@plexmanagement.com', 'telephone': '+1-888-909-9718', 'address': [FRISCO, GF], 'areaServed': AREAS,
        'logo': BASE_URL + 'assets/brand/plex-companies-favicon-180.png',
-       'subOrganization': [{'@type': 'Organization', 'name': 'Plex Property Management', 'url': BASE_URL + 'property-management.html', 'sameAs': ['https://plexpropertymanagement.com']},
-                           {'@type': 'RealEstateAgent', 'name': 'Plex Real Estate', 'url': BASE_URL + 'real-estate.html'},
-                           {'@type': 'GeneralContractor', 'name': 'Plex Contracting', 'url': BASE_URL + 'contracting.html'},
-                           {'@type': 'Organization', 'name': 'Plex Development', 'url': BASE_URL + 'development.html'},
-                           {'@type': 'Organization', 'name': 'Plex Hospitality', 'url': BASE_URL + 'hospitality.html'}]}
+       'subOrganization': [{'@type': 'Organization', 'name': 'Plex Property Management', 'url': SC.public_url('property-management.html'), 'sameAs': ['https://plexpropertymanagement.com']},
+                           {'@type': 'RealEstateAgent', 'name': 'Plex Real Estate', 'legalName': 'Kuenzel Realty LLC', 'url': SC.public_url('real-estate.html')},
+                           {'@type': 'GeneralContractor', 'name': 'Plex Contracting', 'url': SC.public_url('contracting.html')},
+                           {'@type': 'Organization', 'name': 'Plex Development', 'url': SC.public_url('development.html')},
+                           {'@type': 'Organization', 'name': 'Plex Hospitality', 'url': SC.public_url('hospitality.html')}]}
 def offices(typ, name, url, desc):
-    return [{'@type': typ, 'name': f'{name} — {city}', 'url': url, 'description': desc, 'telephone': tel, 'email': 'info@plexmanagement.com',
-             'address': addr, 'areaServed': AREAS, 'parentOrganization': {'@id': BASE_URL + '#org'}}
-            for city, addr, tel in [('Frisco', FRISCO, '+1-469-224-4515'), ('Grand Forks', GF, '+1-701-356-9909')]]
+    types = list(typ) if isinstance(typ, (list, tuple)) else [typ]
+    if 'RealEstateAgent' in types and 'LocalBusiness' not in types:
+        types.append('LocalBusiness')
+    out = []
+    for city, addr, tel in [('Frisco', FRISCO, '+1-469-224-4515'), ('Grand Forks', GF, '+1-701-356-9909')]:
+        node = {'@type': types if len(types) > 1 else types[0], 'name': f'{name} — {city}', 'url': url, 'description': desc,
+                'telephone': tel, 'email': 'info@plexmanagement.com', 'address': addr, 'areaServed': AREAS,
+                'parentOrganization': {'@id': BASE_URL + '#org'}}
+        if 'RealEstateAgent' in types:
+            node['legalName'] = 'Kuenzel Realty LLC'
+            node['identifier'] = {'@type': 'PropertyValue', 'name': 'North Dakota Real Estate Firm', 'value': '2864'}
+        out.append(node)
+    return out
 def jsonld(graph):
     return '<script type="application/ld+json">' + json.dumps({'@context': 'https://schema.org', '@graph': graph}, ensure_ascii=False).replace('</', '<\\/') + '</script>'
 
@@ -195,8 +209,8 @@ def magnet_modal():
     FORMS.append(('magnet-*', 'all', 'Gated guide download', ''))
     return f'''<dialog class="g-modal" id="g-magnet" aria-labelledby="g-mg-h"><button class="modal-x" type="button" data-gclose aria-label="Close">&times;</button>
 <div class="g-modal-in"><div class="g-mg-form"><p class="k" id="g-mg-k">Free guide</p><h3 id="g-mg-h">Guide</h3><p class="g-mg-d" id="g-mg-d"></p>
-<form id="magnet" novalidate aria-label="Get the guide">{hidden("magnet", "magnet", "guide")}<input type="hidden" name="magnet">
-<div class="fgrid">{flds}</div><p class="consent">{CONSENT}</p><div class="form-foot"><button class="btn dark" type="submit">Send me the guide {ARROW}</button></div></form></div>
+<form id="magnet" data-slot="{SC.FORM_SLOTS.get('magnet', '')}" novalidate aria-label="Get the guide">{hidden("magnet", "magnet", "guide")}<input type="hidden" name="magnet">
+<div class="fgrid">{flds}</div>{CONSENT}<p class="form-error" role="alert" hidden></p><div class="form-foot"><button class="btn dark" type="submit">Send me the guide {ARROW}</button></div></form></div>
 <div class="g-thanks" hidden role="status" aria-live="polite" tabindex="-1"><p class="k">Unlocked</p><h3>Your guide is ready.</h3><p>Open it now, print it, or save it as a PDF. A copy of your request is saved with your details.</p>
 <div class="cta-row"><a class="btn dark" id="g-mg-open" href="#" target="_blank" rel="noopener">Open the guide {ARROW}</a><a class="btn outline" id="g-mg-next" href="#">Book a review instead</a></div><p class="ref"></p></div></div></dialog>'''
 def toast(slug, line, cta):
