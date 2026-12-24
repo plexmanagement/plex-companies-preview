@@ -110,7 +110,7 @@ PM_NT_CITIES = ['Frisco', 'Plano', 'Prosper', 'McKinney', 'Allen', 'Celina', 'Ca
 PM_FAQ = [
  ('What kinds of property do you manage?', 'Residential (single-family homes, condos, and 2–4 unit properties), multifamily (apartment buildings from 5 units up), commercial (office, retail, and flex space), and industrial (warehouses, shop buildings, and NNN industrial).'),
  ('Where do you manage property?', 'In North Texas, Collin, Denton, and Dallas counties from the Frisco office at The Star. In North Dakota, Grand Forks, Fargo, West Fargo, and the greater Grand Forks area from the downtown Grand Forks office, with commercial management across the Red River Valley.'),
- ('How do I get started?', 'Start a conversation, choose “Lease and manage a property” as your goal, and tell us the property type and market. A member of the Plex team typically replies within one business day to review the property, the rent range, and a plan. Or call the Frisco or Grand Forks office.'),
+ ('How do I get started?', 'Start the 60-second owner audit on this page, or schedule a consultation on plexpropertymanagement.com. A member of the Plex team typically replies within one business day to review the property, the rent range, and a plan. Or call the Frisco or Grand Forks office.'),
  ('How will I see what is happening with my property?', 'Through the 24/7 owner portal: statements, payments, and portfolio oversight in one place, whether you own one property or many. That is especially useful for owners who live out of the area.'),
  ('What does management cost?', 'It depends on the property class and the market, so fees are covered in writing before you commit. The first conversation comes with no obligation.'),
  ('Can Plex also help me renovate, sell, or build?', 'Yes. Plex Contracting can scope and budget renovations and turns, Plex Real Estate can compare a sale, a cash offer, and holding, and Plex Development works with owners on sites. Any relationship between Plex companies on a transaction is disclosed to you in writing.'),
@@ -129,7 +129,7 @@ def pm_body():
     hero = _hero('Plex Property Management · Since 2018',
                  'Property management, with the full site <em>one click</em> away.',
                  'Plex manages residential, multifamily, commercial, and industrial property in North Texas and North Dakota. This page is the short overview. Owner consultations and the day-to-day management site live on plexpropertymanagement.com.',
-                 btn(consult, 'Schedule your management consultation.') + _ext(visit, 'Visit plexpropertymanagement.com'), off)
+                 btn('plex-audit.html', 'Start the 60-second owner audit') + btn(consult, 'Schedule your management consultation.', 'ghost'), off)
     types = ''.join(f'<li><b>{t}</b><span>{d}</span></li>' for t, d in [
         ('Residential', 'Houses, condos, and 2–4 unit properties.'),
         ('Multifamily', 'Apartment buildings.'),
@@ -155,7 +155,8 @@ def pm_body():
           f'<div class="rv d1"><div class="cta-row">{btn(consult, "Schedule your management consultation.")}{_ext(visit, "Visit plexpropertymanagement.com")}</div>'
           f'<ul class="contact-list"><li><span>Toll-free</span><a href="tel:+18889099718">(888) 909-9718</a></li>'
           f'<li><span>Email</span><a href="mailto:info@plexmanagement.com">info@plexmanagement.com</a></li></ul></div></div></section>')
-    return hero + _band('property-management') + who + markets + fx + ct
+    import funnels as FN
+    return hero + _band('property-management') + FN.audit_section() + who + markets + FN.gtb_entry('property-management.html') + fx + ct
 
 # --------------------------------------------------------------------------- HOSPITALITY
 VENUE_DISCLAIMER = 'Hours and phone numbers are copied from each venue’s own website and can change. Please confirm with the venue before you visit.'
@@ -267,7 +268,7 @@ def hosp_body():
 
 # --------------------------------------------------------------------------- build
 PM_T = 'Property Management Overview | Plex Companies · North Texas & North Dakota'
-PM_D = 'A short overview of Plex property management in Frisco and Grand Forks. Owner consultations are booked on plexpropertymanagement.com.'
+PM_D = 'A short overview of Plex property management in Frisco and Grand Forks, plus a 60-second owner audit. Owner consultations are booked on plexpropertymanagement.com.'
 HO_T = 'Plex Hospitality | Restaurants & Bars in Grand Forks, Fargo & West Fargo, ND'
 HO_D = 'Plex Hospitality operates Varsity Ice House, The Loft Bar, and Deek’s Pizza in North Dakota. Addresses, phones, and hours for each venue.'
 
@@ -286,7 +287,8 @@ def _venue_ld():
 def build(shell, logo_img):
     import site_config as SC
     shell('property-management.html', PM_T, PM_D, pm_body(), robots='', sub='Property Management',
-          cta=(SC.ppm_href('property-management.html', contact=True), 'Schedule your management consultation.'),
+          cta=('plex-audit.html', 'Start the owner audit'),
+          scripts='app.js growth.js funnels.js',
           extra=_head_extra('property-management.html', PM_T, PM_D, 'plex-property-management',
                             [ORG] + offices(['LocalBusiness'], 'Plex Property Management', SC.public_url('property-management.html'), 'Overview of property management in North Texas and North Dakota. Owner consultations are on plexpropertymanagement.com.'), []))
     guest_faq = [q for q in HOSP_FAQ if 'Silent Partner' not in q[0] and 'consulting' not in q[0].lower() and 'partnership' not in q[0].lower() and 'outside' not in q[0].lower()]
