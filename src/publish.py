@@ -125,7 +125,7 @@ def _sitemap():
 def finalize():
     os.makedirs(OUT, exist_ok=True)
     _copy_assets()
-    for name in ('styles.css', 'leads.js', 'app.js', 'growth.js', 'spos.js'):
+    for name in ('styles.css', 'leads.js', 'app.js', 'growth.js', 'spos.js', 'funnels.js'):
         shutil.copy2(os.path.join(ROOT, name), os.path.join(OUT, name))
     open(os.path.join(OUT, '.nojekyll'), 'w').close()
     # Custom domain for GitHub Pages. Actions deploys take the domain from

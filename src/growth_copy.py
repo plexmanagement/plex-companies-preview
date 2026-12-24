@@ -59,6 +59,8 @@ def index_enhance(b):
         ('Small leaks compound', 'Vacancy that drags, a renovation that runs over, a sale priced without real rent data, a property held long after it stopped working. Those costs compound just like returns do, in the wrong direction.'),
         ('One plan, one team', 'One call. One plan for the whole life of the asset, underwritten on the rents we collect and the costs we pay, carried out by the same accountable team, and reported to you in plain numbers.'), proof='companies')
     b = insert_after_section(b, '<section class="hero">', MK.selector() + router + st)
+    import funnels as FN
+    b = insert_after_section(b, 'id="router"', FN.tools_strip())
     loop = [('01', 'Find &amp; acquire', 'Plex Real Estate', 'Owner-first brokerage sources and prices deals on real rent data.', 'real-estate.html'),
             ('02', 'Build out', 'Plex Contracting', 'CSI-line budgets turn acquisitions into rent-ready, durable assets.', 'contracting.html'),
             ('03', 'Entitle', 'Plex Development', 'New projects underwritten on our own rents and costs, then held and managed.', 'development.html'),
@@ -109,12 +111,13 @@ RE_FAQ = [
 def re_enhance(b):
     b = replace_hero(b, 'Three paths for your property. <em>One</em> honest recommendation.',
         'Sell on the open market, take a fast as-is cash offer, or hold and let Plex Property Management run it. We put all three numbers side by side so you choose with the full picture, not a sales pitch.',
-        btn('#intake', 'Get my 3-Option Review') + mbtn('rent-vs-sell', 'Rent-vs-sell report', 'ghost', 'hero'))
+        btn('#intake', 'Get my 3-Option Review') + btn('#sell-lease-hold', 'Sell · Lease · Hold', 'ghost'))
     st = story('§', 'The owner’s dilemma', 'Every advisor has <em>one</em> answer. You deserve three.', 'You’re the decision-maker. Plex is the owner-first brokerage that lays out every path, so the choice is informed and fully yours.',
         ('Advice tilted toward one answer', 'A listing agent is paid when you list. A cash buyer profits when you sell low. A manager is paid when you hold. Most owners only hear the one option the person in front of them sells.'),
         ('Choosing blind is expensive', 'A sale that leaves equity on the table, a hold that quietly drains cash, or months lost to a listing that was never the right fit. Waiting rarely makes the decision easier.'),
         ('Three numbers, one confident choice', 'You know your retail net, your cash net, and your hold position. You pick the path that fits your goals, and one team carries it out: a listing, a closing date you choose, or a lease signed and managed.'), proof='real-estate')
-    b = insert_after_section(b, '<section class="hero">', st)
+    import funnels as FN
+    b = insert_after_section(b, '<section class="hero">', st + FN.slh_section() + FN.gtb_entry('real-estate.html'))
     b = append_in_section(b, 'id="studio"', handoff('re-studio', 'Email me this 3-option analysis', 'Save the numbers you just modeled. A Plex advisor will check them against real comps and Plex PM rent data for your address.', 'Email me this analysis',
         ('Analysis saved.', 'Your inputs and results are attached to your request. A Plex advisor typically follows up within one business day with comps-based numbers.')))
     begin('re-partner', 'real-estate')
@@ -295,7 +298,7 @@ PAGES = {
  'index.html': dict(enh=index_enhance, faq=IDX_FAQ, ld=lambda: [ORG], magnet='owner-playbook', toast='Compare selling, a cash offer, and holding on one page.',
     sticky=(('#start', 'Start here'), ('#router', 'Find your path')), tool=''),
  'real-estate.html': dict(enh=re_enhance, faq=RE_FAQ, ld=lambda: [ORG] + offices('RealEstateAgent', 'Plex Real Estate', SC.public_url('real-estate.html'), 'Owner-first brokerage: retail sale, as-is cash offer, or hold and manage. Kuenzel Realty LLC. North Dakota Real Estate Firm #2864.'),
-    magnet='rent-vs-sell', toast='Renting vs. selling in North Texas or North Dakota? Get the owner worksheet.', sticky=(('#intake', 'Get my 3-Option Review'), ('#studio', 'Run numbers')), tool='re-studio'),
+    magnet='rent-vs-sell', toast='Renting vs. selling in North Texas or North Dakota? Get the owner worksheet.', sticky=(('#intake', 'Get my 3-Option Review'), ('#sell-lease-hold', 'Sell · Lease · Hold')), tool='re-studio'),
  'contracting.html': dict(enh=con_enhance, faq=CON_FAQ, ld=lambda: [ORG] + offices('GeneralContractor', 'Plex Contracting', SC.public_url('contracting.html'), 'Tenant finish-outs, custom homes, rehabs, and CapEx with CSI-line budgets.'),
     magnet='rehab-checklist', toast='Planning a finish-out or rehab? Get the CSI budget checklist.', sticky=(('#bid', 'Book a scope session'), ('#estimator', 'Estimate')), tool='con-estimator'),
  'development.html': dict(enh=dev_enhance, faq=DEV_FAQ, ld=lambda: [ORG, {'@type': 'Organization', 'name': 'Plex Development', 'url': SC.public_url('development.html'), 'parentOrganization': {'@id': BASE_URL + '#org'}, 'areaServed': AREAS, 'address': [FRISCO, GF]}],

@@ -42,6 +42,19 @@ HubSpot Forms Submission API v3
     reserved; the public hospitality page does not post a form while the
     outside-operator pitch is held back.
 
+Owner audit, GuysThatBuy calculator, and Sell · Lease · Hold
+    These POST URLs are the Silent Partner OS public funnel endpoints.
+    The browser sends JSON as text/plain so the request stays a simple
+    CORS POST. A blank endpoint, or a failed request, still finishes the
+    quiz on the page and offers email/phone follow-up.
+    Live pages (noindex on the SPOS host):
+      https://silentpartneros.com/plex-audit
+      https://silentpartneros.com/gtb-calculator
+      https://silentpartneros.com/plex-real-estate
+    On-site pages:
+      https://plexcompanies.com/plex-audit/
+      https://plexcompanies.com/gtb-calculator/
+
 GA4
     GA4_MEASUREMENT_ID is the measurement ID to use when tracking is turned on.
     GA4_ENABLED must be True before gtag.js is added. It is False so the GitHub
@@ -100,10 +113,27 @@ ROUTES = {
     'guides/rent-vs-sell-worksheet.html': 'guides/rent-vs-sell-worksheet/',
     'guides/rehab-budget-checklist.html': 'guides/rehab-budget-checklist/',
     'guides/development-site-criteria.html': 'guides/development-site-criteria/',
+    'plex-audit.html': 'plex-audit/',
+    'gtb-calculator.html': 'gtb-calculator/',
 }
 HELD = {'silent-partner-os.html'}
 
 PPM_ORIGIN = 'https://plexpropertymanagement.com/'
+
+# Live Silent Partner OS tools. CORS on the SPOS host allows
+# https://plexcompanies.com to POST JSON as text/plain.
+# A failed request still completes the quiz: the visitor sees the summary,
+# the answers stay on the page, and a mailto fallback is offered.
+SPOS_ORIGIN = 'https://silentpartneros.com'
+PLEX_AUDIT_PAGE = SPOS_ORIGIN + '/plex-audit'
+PLEX_AUDIT_ENDPOINT = 'https://silentpartneros.com/api/plex-audit/submit'
+GTB_CALCULATOR_PAGE = SPOS_ORIGIN + '/gtb-calculator'
+GTB_CALCULATOR_ENDPOINT = 'https://silentpartneros.com/api/gtb-calculator/submit'
+PLEX_REAL_ESTATE_PAGE = SPOS_ORIGIN + '/plex-real-estate'
+PLEX_REAL_ESTATE_ENDPOINT = 'https://silentpartneros.com/api/plex-real-estate/submit'
+PRE_SITE_URL = 'https://plexrealestate.com'
+SNUG_HARBOR_URL = 'https://plexpropertymanagement.com/rentals/7664-snug-harbor-circle-frisco-tx-75036/'
+GTB_SITE_URL = 'https://guysthatbuy.com'
 
 
 def origin():
@@ -143,6 +173,14 @@ def ppm_href(logical, contact=False):
     return f'{PPM_ORIGIN}{path}?utm_source=plexcompanies&utm_medium=referral&utm_campaign={camp}'
 
 
+def outbound(url, logical, extra=''):
+    """External URL with the site's referral UTMs. extra is appended as-is."""
+    camp = campaign(logical)
+    join = '&' if '?' in url else '?'
+    href = f'{url}{join}utm_source=plexcompanies&utm_medium=referral&utm_campaign={camp}'
+    return href + extra
+
+
 def robots_content(held):
     if held or not ALLOW_INDEXING:
         return 'noindex, nofollow'
@@ -168,6 +206,12 @@ def config_json():
         'formSlots': FORM_SLOTS,
         'ga4Id': GA4_MEASUREMENT_ID,
         'ga4Enabled': GA4_ENABLED,
+        'plexAuditEndpoint': PLEX_AUDIT_ENDPOINT,
+        'gtbCalculatorEndpoint': GTB_CALCULATOR_ENDPOINT,
+        'plexRealEstateEndpoint': PLEX_REAL_ESTATE_ENDPOINT,
+        'plexAuditPage': PLEX_AUDIT_PAGE,
+        'gtbCalculatorPage': GTB_CALCULATOR_PAGE,
+        'plexRealEstatePage': PLEX_REAL_ESTATE_PAGE,
     }, separators=(',', ':'))
 
 

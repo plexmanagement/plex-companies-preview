@@ -34,6 +34,7 @@ def header(cur,sub,cta,home=None):
     _po=f'<li><a href="property-management.html"{" aria-current=\"page\"" if cur=="property-management.html" else ""}>Property Mgmt</a></li>'
     _visit=SC.ppm_href(cur or 'index.html', contact=False)
     _ps=(f'<li><a href="property-management.html">Overview</a></li>'
+         f'<li><a href="plex-audit.html">60-second owner audit</a></li>'
          f'<li><a href="{_visit}" rel="noopener">Visit plexpropertymanagement.com</a></li>')
     links=links.replace(_po,f'<li class="has-sub"><a href="property-management.html"{" aria-current=\"page\"" if cur=="property-management.html" else ""}>Property Mgmt</a><ul class="sub" aria-label="Property Management">{_ps}</ul></li>',1)
     rel=' rel="noopener"' if str(cta[0]).startswith('http') else ''
@@ -55,7 +56,7 @@ def footer(sub, logical='index.html'):
 {FAMILY_STRIP}
 <div class="foot-ppm"><p>Property management for owners is on the flagship site, plexpropertymanagement.com.</p><div class="cta-row"><a class="btn sm" href="{visit}" rel="noopener">Visit plexpropertymanagement.com {ARROW}</a><a class="btn sm ghost" href="{consult}" rel="noopener">Schedule your management consultation.</a></div></div>
 <div class="foot-cols">
-<div><h2 class="foot-h">Platform</h2><ul><li><a href="index.html">Plex Companies</a></li><li><a href="property-management.html">Property Management overview</a></li><li><a href="{visit}" rel="noopener">plexpropertymanagement.com</a></li><li><a href="real-estate.html">Plex Real Estate</a></li><li><a href="contracting.html">Plex Contracting</a></li><li><a href="development.html">Plex Development</a></li><li><a href="hospitality.html">Plex Hospitality</a></li><li><a href="https://guysthatbuy.com" rel="noopener">Guys That Buy</a></li></ul><h2 class="foot-h" style="margin-top:22px">Markets</h2><ul><li><a href="north-texas.html">North Texas</a></li><li><a href="north-dakota.html">North Dakota</a></li></ul></div>
+<div><h2 class="foot-h">Platform</h2><ul><li><a href="index.html">Plex Companies</a></li><li><a href="property-management.html">Property Management overview</a></li><li><a href="{visit}" rel="noopener">plexpropertymanagement.com</a></li><li><a href="real-estate.html">Plex Real Estate</a></li><li><a href="contracting.html">Plex Contracting</a></li><li><a href="development.html">Plex Development</a></li><li><a href="hospitality.html">Plex Hospitality</a></li><li><a href="https://guysthatbuy.com" rel="noopener">Guys That Buy</a></li><li><a href="gtb-calculator.html">Net-proceeds calculator</a></li><li><a href="plex-audit.html">Owner cash-flow audit</a></li><li><a href="https://plexrealestate.com" rel="noopener">plexrealestate.com</a></li></ul><h2 class="foot-h" style="margin-top:22px">Markets</h2><ul><li><a href="north-texas.html">North Texas</a></li><li><a href="north-dakota.html">North Dakota</a></li></ul></div>
 <div><h2 class="foot-h">Frisco / North Texas</h2><address>5 Cowboys Way #300<br>Frisco, TX 75034<br>At The Star<br><a href="tel:+14692244515">(469) 224-4515</a></address><a class="mk-link" href="north-texas.html">North Texas market</a></div>
 <div><h2 class="foot-h">Grand Forks, ND</h2><address>510 N Washington St, Suite 4<br>Grand Forks, ND 58203<br><a href="tel:+17013569909">(701) 356-9909</a></address><a class="mk-link" href="north-dakota.html">North Dakota market</a></div>
 <div><h2 class="foot-h">Corporate</h2><address><a href="tel:+18889099718">(888) 909-9718</a><br><a href="mailto:info@plexmanagement.com">info@plexmanagement.com</a><br>Serving owners since 2018</address></div>
@@ -89,9 +90,9 @@ def _doc(title,desc,sub,cta,body,extra='',robots='',scripts='app.js',bodycls='',
 def page(fn,title,desc,sub,cta,body):
     title,desc=GC.META[fn][0],GC.META[fn][1]
     body=GC.enhance(fn,body)+GC.overlays(fn)
-    html=_doc(title,desc,sub,cta,body,extra=GC.head_extra(fn,title,desc),scripts='app.js growth.js',logical=fn).replace('{HEADER}',header(fn,sub,cta))
+    html=_doc(title,desc,sub,cta,body,extra=GC.head_extra(fn,title,desc),scripts='app.js growth.js funnels.js',logical=fn).replace('{HEADER}',header(fn,sub,cta))
     PUB.write(fn, html, held=fn in SC.HELD)
-def shell(path,title,desc,body,robots='',sub='Companies',extra='',cta=None,scripts='app.js growth.js',dbrand='',held=False):
+def shell(path,title,desc,body,robots='',sub='Companies',extra='',cta=None,scripts='app.js growth.js funnels.js',dbrand='',held=False):
     home={'Companies':'index.html','Real Estate':'real-estate.html','Contracting':'contracting.html','Development':'development.html','Property Management':'property-management.html','Hospitality':'hospitality.html'}[sub]
     cta=cta or ('index.html#start','Start here')
     held = held or path in SC.HELD
@@ -398,6 +399,8 @@ import presence as PR
 PR.build(shell,logo_img)
 import spos as SP
 SP.build(shell)
+import funnels as FN
+FN.build(shell)
 
 def legal_page(path, title, desc, body):
     shell(path, title, desc, body, sub='Companies', cta=('index.html#start', 'Start here'))
@@ -411,7 +414,7 @@ legal_page('privacy.html', 'Privacy policy | Plex Companies',
 <h2>Calls and texts</h2>
 <p>The consent checkbox is optional in the sense that you do not have to request a call, and consent is not a condition of any purchase. If you check it, you agree that Plex may call or text you about that request. Message and data rates may apply. Reply STOP to opt out of texts. Reply HELP for help.</p>
 <h2>How the information is used</h2>
-<p>We use it to answer your request and to route it to the right Plex team. Submissions are sent to HubSpot, which stores the form fields so the team can follow up. We do not sell the information. Owner and property-management consultations are handled on plexpropertymanagement.com, not by a separate form on this site.</p>
+<p>We use it to answer your request and to route it to the right Plex team. Submissions are sent to HubSpot, which stores the form fields so the team can follow up. We do not sell the information. Owner and property-management consultations are handled on plexpropertymanagement.com, not by a separate form on this site. The owner audit, the net-proceeds calculator, and the Sell · Lease · Hold inquiry on this site collect the answers you type and send them to the matching Silent Partner OS intake. If that request does not succeed, the summary stays on the page and you can email or call the team.</p>
 <h2>Analytics</h2>
 <p>A Google Analytics tag can be turned on in the site configuration. It is off for the GitHub Pages preview, so that preview does not record visits. When it is on, a successful form submission records a generate_lead event.</p>
 <h2>Contact</h2>
@@ -421,7 +424,7 @@ legal_page('privacy.html', 'Privacy policy | Plex Companies',
 legal_page('terms.html', 'Terms of use | Plex Companies',
     'Short terms for using the Plex Companies website.',
     '''<section class="sec g-doc"><div class="wrap g-doc-wrap"><p class="eyebrow">Terms</p><h1 class="display">Terms of use</h1>
-<p>This website is general information about Plex Companies and its divisions. Calculators and benchmarks are illustrative estimates. They are not appraisals, offers, bids, or investment advice. A brokerage relationship starts only when you and the brokerage sign an agreement. Nothing here is an offer to sell a security. Property-management services for owners are described and requested on plexpropertymanagement.com.</p>
+<p>This website is general information about Plex Companies and its divisions. Calculators and benchmarks, including the owner audit and the GuysThatBuy net-proceeds estimator, are illustrative estimates. They are not appraisals, offers, bids, or investment advice. A brokerage relationship starts only when you and the brokerage sign an agreement. Nothing here is an offer to sell a security. Property-management services for owners are described and requested on plexpropertymanagement.com.</p>
 <p>Questions: <a href="mailto:info@plexmanagement.com">info@plexmanagement.com</a> or <a href="tel:+18889099718">(888) 909-9718</a>.</p>
 </div></section>''')
 PUB.finalize()

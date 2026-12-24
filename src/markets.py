@@ -157,7 +157,7 @@ def hub(mk, logo_img):
                f'<h2 class="h3" id="mkl-h">{legal_h}</h2><div class="mk-legal-body">{legal}</div></div></div></section>')
     contact = (f'<section class="sec dark mk-contact" id="hub-contact" aria-labelledby="mkct-h"><div class="wrap mk-contact-in"><div class="rv"><p class="eyebrow">Talk to the local team</p>'
                f'<h2 class="h2" id="mkct-h">Start in <em>{m["name"]}</em>.</h2><p class="lede">Call the {m["city"]} office, or start the form that fits your project. {m["form_hint"]}</p>'
-               f'<div class="cta-row">{btn("real-estate.html#intake", "Get a 3-Option Review")}{btn("contracting.html#bid", "Request an estimate", "ghost")}{btn("development.html#submit", "Submit a site", "ghost")}</div></div>'
+               f'<div class="cta-row">{btn("real-estate.html#intake", "Get a 3-Option Review")}{btn("plex-audit.html", "Owner audit", "ghost")}{btn("gtb-calculator.html", "Net-proceeds calculator", "ghost")}</div></div>'
                f'<ul class="contact-list rv d1"><li><span>{m["city"]} office</span><a href="tel:{tel}">{ph}</a></li><li><span>Toll-free</span><a href="tel:+18889099718">{TOLL}</a></li>'
                f'<li><span>Email</span><a href="mailto:{EMAIL}">{EMAIL}</a></li></ul></div></section>')
     other = (f'<section class="sec tight mk-other"><div class="wrap"><a class="mk-other-a rv" href="{o["path"]}"><span class="g-k">Also serving</span><b>{o["name"]}</b>'
@@ -293,4 +293,5 @@ CSS = '''
 # v10: the presence layer CSS rides along in the same generated block (see apply_css.py)
 from presence_css import CSS as _PRESENCE_CSS
 from spos_css import CSS as _SPOS_CSS
-CSS = CSS + _PRESENCE_CSS + _SPOS_CSS
+from funnels_css import CSS as _FUNNELS_CSS
+CSS = CSS + _PRESENCE_CSS + _SPOS_CSS + _FUNNELS_CSS
