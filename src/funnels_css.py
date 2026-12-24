@@ -47,6 +47,10 @@ CSS = '''
 .fn-slh-card span{color:var(--mute);font-size:.9rem;line-height:1.5}
 .fn-slh-out{margin-top:22px;padding:22px 24px;border:1px solid var(--line);background:var(--paper)}
 .fn-slh-out[hidden]{display:none}
+.fn-slh-form{margin-top:22px;padding-top:18px;border-top:1px solid var(--line)}
+.fn-slh-form .g-k{margin:0 0 14px}
+.fn-slh-form .btn{margin-top:16px}
+.fn-slh-status{margin:12px 0 0;font-size:.9rem;line-height:1.5}
 .fn-pre{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:22px 24px;border:1px solid var(--line);background:#fff;border-left:3px solid var(--bronze)}
 .fn-pre p{margin:0;max-width:62ch}
 .fn-live{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(240px,.8fr);gap:22px;align-items:center;padding:24px 26px;background:var(--obsidian);color:var(--alabaster);border-top:3px solid var(--bronze)}
@@ -54,7 +58,9 @@ CSS = '''
 .fn-live .g-k{color:var(--bronze-lt)}
 .fn-range{width:100%}
 @media(max-width:860px){
- .fn-slh,.fn-audit,.fn-calc{padding-bottom:96px}
+ .fn-slh,.fn-audit,.fn-calc{padding-bottom:120px}
+ .fn-slh-form{padding-bottom:28px}
+ .fn-card input,.fn-slh-form input,.fn-slh-form select{font-size:16px}
 }
 @media(max-width:980px){
  .fn-tool-grid,.fn-slh-grid,.fn-kpis,.fn-split,.fn-live{grid-template-columns:minmax(0,1fr)}

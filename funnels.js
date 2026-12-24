@@ -30,6 +30,10 @@
       var el = form.querySelector('[name="' + k + '"]');
       if (el) el.value = qs.get(k) || lt[k] || ft[k] || '';
     });
+    var purl = form.querySelector('[name="purl_id"]');
+    if (purl) purl.value = qs.get('purl_id') || qs.get('purl') || qs.get('ref') || qs.get('code') || a.purl_code || lt.purl_id || lt.purl || ft.purl_id || ft.purl || '';
+    var lid = form.querySelector('[name="lid"]');
+    if (lid) lid.value = qs.get('lid') || lt.lid || ft.lid || '';
     var pg = form.querySelector('[name="page_url"]'); if (pg) pg.value = location.href.split('#')[0];
     var lp = form.querySelector('[name="landing_page"]'); if (lp) lp.value = (ft.landing_page || location.href.split('#')[0]);
     var rf = form.querySelector('[name="referrer"]'); if (rf) rf.value = D.referrer || '';
@@ -44,6 +48,31 @@
   }
   function mailto(subject, body) {
     return 'mailto:info@plexmanagement.com?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
+  }
+  function tracking(p) {
+    return {
+      utm_source: p.utm_source || '',
+      utm_medium: p.utm_medium || '',
+      utm_campaign: p.utm_campaign || '',
+      utm_content: p.utm_content || '',
+      utm_term: p.utm_term || '',
+      purl_id: p.purl_id || '',
+      lid: p.lid || ''
+    };
+  }
+  function postLead(endpoint, body) {
+    return fetch(endpoint, {
+      method: 'POST',
+      mode: 'cors',
+      headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
+      body: JSON.stringify(body)
+    }).then(function (r) {
+      if (!r.ok) throw new Error('status-' + r.status);
+      return r.json().catch(function () { return { ok: true }; });
+    }).then(function (res) {
+      if (res && res.ok === false) throw new Error('rejected');
+      return res;
+    });
   }
 
   /* ---------- shared stepper ---------- */
@@ -182,15 +211,7 @@
         fallback('preview');
         return;
       }
-      fetch(endpoint, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(spec.toRemote(p))
-      }).then(function (r) {
-        if (!r.ok) throw new Error('status-' + r.status);
-        return r.json().catch(function () { return { ok: true }; });
-      }).then(function (res) {
-        if (res && res.ok === false) throw new Error('rejected');
+      postLead(endpoint, spec.toRemote(p)).then(function () {
         finish(true, spec.successCopy());
         if (typeof W.gtag === 'function') W.gtag('event', 'generate_lead', { form_id: form.id, method: 'spos' });
       }).catch(function () {
@@ -254,13 +275,56 @@
     if (i === 3) return [{ ok: !!val('situation'), field: radioField(form, 'situation'), focus: form.querySelector('[name=situation]') }];
     if (i === 4) return [{ ok: !!val('goal'), field: radioField(form, 'goal'), focus: form.querySelector('[name=goal]') }];
     var phone = digits(val('phone'));
+    var zip = digits(val('zip'));
+    var rent = parseInt(digits(val('rent')), 10);
     return [
       { ok: !!val('name'), field: inputField(form, 'name'), focus: form.elements.name },
       { ok: EMAIL_RE.test(val('email')), field: inputField(form, 'email'), focus: form.elements.email },
       { ok: phone.length >= 10, field: inputField(form, 'phone'), focus: form.elements.phone },
       { ok: !!val('address'), field: inputField(form, 'address'), focus: form.elements.address },
+      { ok: !val('zip') || zip.length === 5, field: inputField(form, 'zip'), focus: form.elements.zip },
+      { ok: (rent > 0 && rent <= 2000000) || !!val('rent_band'), field: val('rent') ? inputField(form, 'rent') : radioField(form, 'rent_band'), focus: form.elements.rent },
+      { ok: !!val('owner_location'), field: radioField(form, 'owner_location'), focus: form.querySelector('[name=owner_location]') },
       { ok: !!(form.elements.consent && form.elements.consent.checked), field: form.elements.consent && form.elements.consent.closest('.field'), focus: form.elements.consent }
     ];
+  }
+
+  function auditManagement(situation) {
+    if (situation === 'switch') return 'other_pm';
+    if (situation === 'buying') return 'buying';
+    return 'self';
+  }
+  function auditPain(situation, goal) {
+    if (situation === 'vacant' || goal === 'lease') return 'vacancy';
+    if (goal === 'hands') return 'communication';
+    return 'maintenance';
+  }
+  function mapAuditRemote(p) {
+    var rent = parseInt(digits(p.rent), 10);
+    var body = {
+      market: p.market,
+      doors: p.doors,
+      management: auditManagement(p.situation),
+      pain: auditPain(p.situation, p.goal),
+      owner_location: p.owner_location,
+      rent: rent > 0 ? String(rent) : '',
+      rent_band: rent > 0 ? '' : (p.rent_band || ''),
+      name: p.name,
+      email: p.email,
+      phone: p.phone,
+      street: p.address,
+      zip: p.zip || '',
+      consent: p.consent ? 'true' : '',
+      website: p.company_website || '',
+      ptype: p.ptype,
+      situation: p.situation,
+      goal: p.goal,
+      src_market: p.market,
+      src_address: p.address
+    };
+    var t = tracking(p);
+    for (var k in t) body[k] = t[k];
+    return body;
   }
 
   /* ---------- GTB calculator (same published assumptions as SPOS) ---------- */
@@ -330,10 +394,10 @@
         if (box) box.innerHTML = auditSummary(val).html;
       },
       summary: auditSummary,
-      toRemote: function (p) { return p; },
+      toRemote: mapAuditRemote,
       successCopy: function () { return 'Your answers were sent to the Plex intake. A team member typically replies within one business day.'; },
       fallbackCopy: function (mail) {
-        return 'Your summary is ready on this page. The live intake endpoint is not accepting this site yet, so nothing was filed automatically. <a href="' + mail + '">Email this audit to Plex</a> or call <a href="tel:+18889099718">(888) 909-9718</a>.';
+        return 'Your summary is ready on this page. The live intake did not accept this request, so nothing was filed automatically. <a href="' + mail + '">Email this audit to Plex</a> or call <a href="tel:+18889099718">(888) 909-9718</a>.';
       },
       mailBody: function (p, s) {
         return ['Owner audit from plexcompanies.com', '',
@@ -360,16 +424,19 @@
       },
       summary: gtbSummary,
       toRemote: function (p) {
-        return {
+        var body = {
           street: p.street, zip: p.zip, retail: p.retail, retail_band: p.retail_band,
           condition: p.condition, timeline: p.timeline, mortgage: p.mortgage,
           name: p.name, email: p.email, phone: p.phone, consent: p.consent ? 'true' : '',
-          utm_source: p.utm_source, utm_campaign: p.utm_campaign
+          website: p.company_website || '', market: p.market
         };
+        var t = tracking(p);
+        for (var k in t) body[k] = t[k];
+        return body;
       },
       successCopy: function () { return 'Your estimate request was sent. A team member typically replies within one business day. The figures on this page remain estimates, not an offer.'; },
       fallbackCopy: function (mail) {
-        return 'Your estimate is on this page. The live calculator endpoint is not accepting this site yet, so nothing was filed automatically. <a href="' + mail + '">Email this estimate to Plex</a> or call Guys That Buy at <a href="tel:+17017120602">(701) 712-0602</a>.';
+        return 'Your estimate is on this page. The live calculator did not accept this request, so nothing was filed automatically. <a href="' + mail + '">Email this estimate to Plex</a> or call Guys That Buy at <a href="tel:+17017120602">(701) 712-0602</a>.';
       },
       mailBody: function (p, s) {
         var m = s.math || {};
@@ -414,7 +481,90 @@
         out.querySelector('[data-slh-h]').textContent = c.h;
         out.querySelector('[data-slh-p]').textContent = c.p;
         out.querySelector('[data-slh-cta]').innerHTML = c.cta;
+        var goal = formGoal(btn.getAttribute('data-path'));
+        if (goal) goal.value = btn.getAttribute('data-path');
         track('sell_lease_hold_pick', { path: btn.getAttribute('data-path') });
+      });
+    });
+    bindSlhInquiry();
+  }
+
+  function formGoal(path) {
+    var form = $('#slh-inquiry');
+    return form && form.elements.goal ? form.elements.goal : null;
+  }
+
+  function bindSlhInquiry() {
+    var form = $('#slh-inquiry');
+    if (!form) return;
+    var status = form.querySelector('[data-slh-status]');
+    var sum = form.querySelector('[data-sum]');
+    var endpoint = (CFG.plexRealEstateEndpoint || '').trim();
+    utmFill(form);
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      if (form.elements.company_website && form.elements.company_website.value) return;
+      utmFill(form);
+      var p = payload(form);
+      var checks = [
+        [!!p.goal, form.closest('[data-slh-out]')],
+        [!!p.market, form.elements.market.closest('.field')],
+        [!!p.street, form.elements.street.closest('.field')],
+        [!p.zip || digits(p.zip).length === 5, form.elements.zip.closest('.field')],
+        [!!p.timeline, form.elements.timeline.closest('.field')],
+        [!!p.occupancy, form.elements.occupancy.closest('.field')],
+        [!!p.condition, form.elements.condition.closest('.field')],
+        [!!p.name, form.elements.name.closest('.field')],
+        [EMAIL_RE.test(p.email), form.elements.email.closest('.field')],
+        [digits(p.phone).length >= 10, form.elements.phone.closest('.field')],
+        [!!p.consent, form.elements.consent.closest('.field')]
+      ];
+      var bad = false;
+      checks.forEach(function (item) {
+        if (item[1] && item[1].classList) item[1].classList.toggle('invalid', !item[0]);
+        if (!item[0]) bad = true;
+      });
+      if (bad) {
+        if (sum) { sum.hidden = false; sum.textContent = 'Please finish the highlighted answers before sending.'; }
+        return;
+      }
+      if (sum) sum.hidden = true;
+      var body = {
+        mode: 'quiz', goal: p.goal, market: p.market, street: p.street, zip: p.zip || '',
+        timeline: p.timeline, occupancy: p.occupancy, condition: p.condition,
+        name: p.name, email: p.email, phone: p.phone, consent: p.consent ? 'true' : '',
+        website: p.company_website || ''
+      };
+      var t = tracking(p);
+      for (var k in t) body[k] = t[k];
+      var mail = mailto('Sell Lease Hold inquiry', [
+        'Sell · Lease · Hold from plexcompanies.com', '',
+        'Path: ' + p.goal, 'Name: ' + p.name, 'Email: ' + p.email, 'Phone: ' + p.phone,
+        'Property: ' + p.street + ' ' + (p.zip || ''), 'Market: ' + p.market,
+        'Timeline: ' + p.timeline, 'Occupancy: ' + p.occupancy, 'Condition: ' + p.condition,
+        'UTM: ' + [p.utm_source, p.utm_medium, p.utm_campaign].filter(Boolean).join(' / ')
+      ].join('\n'));
+      function show(msg) {
+        if (!status) return;
+        status.hidden = false;
+        status.innerHTML = msg;
+      }
+      if (!endpoint) {
+        show('This inquiry stayed on the page. <a href="' + mail + '">Email it to Plex</a> or call <a href="tel:+18889099718">(888) 909-9718</a>.');
+        return;
+      }
+      var btn = form.querySelector('[type="submit"]');
+      var label = btn ? btn.innerHTML : '';
+      if (btn) { btn.disabled = true; btn.textContent = 'Sending…'; }
+      postLead(endpoint, body).then(function () {
+        show('Your inquiry was sent to Plex Real Estate. A team member typically replies within one business day.');
+        track('sell_lease_hold_complete', { sent: 1, path: p.goal });
+        if (typeof W.gtag === 'function') W.gtag('event', 'generate_lead', { form_id: form.id, method: 'spos' });
+      }).catch(function () {
+        show('The live intake did not accept this request, so nothing was filed automatically. <a href="' + mail + '">Email this inquiry to Plex</a> or call <a href="tel:+18889099718">(888) 909-9718</a>.');
+        track('sell_lease_hold_complete', { sent: 0, path: p.goal });
+      }).then(function () {
+        if (btn) { btn.disabled = false; btn.innerHTML = label; }
       });
     });
   }

@@ -14,7 +14,7 @@ var CFG={};try{CFG=JSON.parse($('#g-config').textContent)}catch(e){}
 var TIERS=CFG.tiers||{hot:60,warm:30},PHONE_PTS=CFG.phonePts||5;
 
 /* ---------- Attribution: UTM, pURL (?ref= / ?code=), referrer, landing page, first + last touch ---------- */
-var KEYS=['utm_source','utm_medium','utm_campaign','utm_content','utm_term','gclid','fbclid','msclkid','ref','code','purl','hsa_ref'];
+var KEYS=['utm_source','utm_medium','utm_campaign','utm_content','utm_term','gclid','fbclid','msclkid','ref','code','purl','purl_id','lid','hsa_ref'];
 (function(){
   var qs=new URLSearchParams(location.search),t={ts:new Date().toISOString(),landing_page:location.href.split('#')[0],referrer:D.referrer||''},has=false;
   KEYS.forEach(function(k){var v=qs.get(k);if(v){t[k]=v.slice(0,200);has=true}});

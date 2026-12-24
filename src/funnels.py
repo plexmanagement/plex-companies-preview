@@ -73,7 +73,15 @@ def audit_form(fid='pm-audit'):
 <div class="field"><label for="{fid}-email">Email</label><input id="{fid}-email" name="email" type="email" autocomplete="email" required><span class="err">Enter a valid email</span></div>
 <div class="field"><label for="{fid}-phone">Phone</label><input id="{fid}-phone" name="phone" type="tel" autocomplete="tel" required><span class="err">Enter a valid phone (10 digits)</span></div>
 <div class="field"><label for="{fid}-address">Property address</label><input id="{fid}-address" name="address" type="text" autocomplete="street-address" required><span class="err">Enter the property address</span></div>
+<div class="field"><label for="{fid}-zip">ZIP <span style="font-weight:400;letter-spacing:.06em;text-transform:none">(optional)</span></label><input id="{fid}-zip" name="zip" inputmode="numeric" autocomplete="postal-code" maxlength="10"><span class="err">ZIP should be 5 digits</span></div>
+<div class="field"><label for="{fid}-rent">Monthly gross rent</label><input id="{fid}-rent" name="rent" inputmode="numeric" placeholder="Or pick a range"><span class="err">Enter the monthly rent, or pick a range</span></div>
 </div>
+<div class="field full"><fieldset class="g-fs"><legend class="g-legend">Or pick a monthly rent range</legend>
+<div class="radio-cards g-cols2">{''.join(f'<label><input type="radio" name="rent_band" value="{v}">{lab}</label>' for v, lab in [('u1500', 'Under $1,500'), ('1500-3000', '$1,500 – $3,000'), ('3000-7500', '$3,000 – $7,500'), ('7500-15000', '$7,500 – $15,000'), ('15000+', '$15,000+')])}</div></fieldset>
+<span class="err">Enter the monthly rent, or pick a range</span></div>
+<div class="field full"><fieldset class="g-fs"><legend class="g-legend">Where do you live?</legend>
+<div class="radio-cards g-cols2"><label><input type="radio" name="owner_location" value="local" required>Local to the property</label><label><input type="radio" name="owner_location" value="out_of_state" required>Out of state</label></div></fieldset>
+<span class="err">Choose one to continue</span></div>
 <div class="field full consent-field"><label class="consent-check"><input type="checkbox" name="consent" value="yes" required> <span>I agree Plex may call or text me about this request. Message and data rates may apply. Reply STOP to opt out and HELP for help. Consent is not a condition of any purchase.</span></label> <a href="privacy.html">Privacy policy</a><span class="err">Please confirm so we can contact you</span></div>
 </fieldset>'''
     names += '<li>Summary</li>'
@@ -85,6 +93,7 @@ def audit_form(fid='pm-audit'):
 <div class="g-prog"><div class="g-bar" role="progressbar" aria-label="Audit progress" aria-valuemin="1" aria-valuemax="6" aria-valuenow="1"><i style="width:17%"></i></div>
 <p class="g-count" aria-live="polite">Step 1 of 6 · Market</p><ol class="g-names">{names}</ol></div>
 <input type="hidden" name="utm_source"><input type="hidden" name="utm_medium"><input type="hidden" name="utm_campaign"><input type="hidden" name="utm_content"><input type="hidden" name="utm_term">
+<input type="hidden" name="purl_id"><input type="hidden" name="lid">
 <input type="hidden" name="page_url"><input type="hidden" name="landing_page"><input type="hidden" name="referrer">
 <div class="hp" aria-hidden="true"><label for="{fid}-hp">Company website</label><input id="{fid}-hp" name="company_website" tabindex="-1" autocomplete="off"></div>
 {fs}{contact}
@@ -130,6 +139,7 @@ def gtb_form(fid='gtb-calc'):
 <div class="g-prog"><div class="g-bar" role="progressbar" aria-label="Calculator progress" aria-valuemin="1" aria-valuemax="6" aria-valuenow="1"><i style="width:17%"></i></div>
 <p class="g-count" aria-live="polite">Step 1 of 6 · Property</p></div>
 <input type="hidden" name="utm_source"><input type="hidden" name="utm_medium"><input type="hidden" name="utm_campaign"><input type="hidden" name="utm_content"><input type="hidden" name="utm_term">
+<input type="hidden" name="purl_id"><input type="hidden" name="lid">
 <input type="hidden" name="page_url"><input type="hidden" name="landing_page"><input type="hidden" name="referrer">
 <div class="hp" aria-hidden="true"><label for="{fid}-hp">Company website</label><input id="{fid}-hp" name="company_website" tabindex="-1" autocomplete="off"></div>
 <fieldset class="fn-step" data-step="1" data-label="Property">
@@ -243,6 +253,30 @@ def slh_section():
 <h3 data-slh-h></h3>
 <p data-slh-p></p>
 <div class="cta-row" data-slh-cta></div>
+<form class="fn-slh-form" id="slh-inquiry" data-funnel="slh" novalidate aria-label="Sell, lease, or hold inquiry">
+<p class="g-k">Send this path to Plex Real Estate</p>
+<input type="hidden" name="goal">
+<input type="hidden" name="mode" value="quiz">
+<input type="hidden" name="utm_source"><input type="hidden" name="utm_medium"><input type="hidden" name="utm_campaign"><input type="hidden" name="utm_content"><input type="hidden" name="utm_term">
+<input type="hidden" name="purl_id"><input type="hidden" name="lid">
+<input type="hidden" name="page_url"><input type="hidden" name="landing_page"><input type="hidden" name="referrer">
+<div class="hp" aria-hidden="true"><label for="slh-hp">Company website</label><input id="slh-hp" name="company_website" tabindex="-1" autocomplete="off"></div>
+<div class="fgrid">
+<div class="field"><label for="slh-market">Market</label><select id="slh-market" name="market" required><option value="">Select</option><option value="frisco">Frisco / North Texas</option><option value="gf">Grand Forks / North Dakota</option><option value="other">Other</option></select><span class="err">Choose a market</span></div>
+<div class="field"><label for="slh-street">Property address</label><input id="slh-street" name="street" autocomplete="street-address" required><span class="err">Enter the property address</span></div>
+<div class="field"><label for="slh-zip">ZIP <span style="font-weight:400;letter-spacing:.06em;text-transform:none">(optional)</span></label><input id="slh-zip" name="zip" inputmode="numeric" autocomplete="postal-code" maxlength="10"><span class="err">ZIP should be 5 digits</span></div>
+<div class="field"><label for="slh-timeline">Timeline</label><select id="slh-timeline" name="timeline" required><option value="">Select</option><option value="asap">As soon as I can</option><option value="90">Within 90 days</option><option value="year">This year</option><option value="exploring">Just exploring</option></select><span class="err">Choose a timeline</span></div>
+<div class="field"><label for="slh-occupancy">Occupancy</label><select id="slh-occupancy" name="occupancy" required><option value="">Select</option><option value="vacant">Vacant</option><option value="owner">I live there</option><option value="tenant">Tenant-occupied</option><option value="lot">Lot / land</option></select><span class="err">Choose occupancy</span></div>
+<div class="field"><label for="slh-condition">Condition</label><select id="slh-condition" name="condition" required><option value="">Select</option><option value="ready">Move-in ready</option><option value="cosmetic">Needs cosmetic updates</option><option value="major">Needs major repairs</option><option value="land">Land only</option></select><span class="err">Choose the condition</span></div>
+<div class="field"><label for="slh-name">Name</label><input id="slh-name" name="name" autocomplete="name" required><span class="err">Enter your name</span></div>
+<div class="field"><label for="slh-email">Email</label><input id="slh-email" name="email" type="email" autocomplete="email" required><span class="err">Enter a valid email</span></div>
+<div class="field"><label for="slh-phone">Phone</label><input id="slh-phone" name="phone" type="tel" autocomplete="tel" required><span class="err">Enter a valid phone (10 digits)</span></div>
+</div>
+<div class="field full consent-field"><label class="consent-check"><input type="checkbox" name="consent" value="yes" required> <span>I agree Plex may call or text me about this request. Message and data rates may apply. Reply STOP to opt out and HELP for help. Consent is not a condition of any purchase.</span></label> <a href="privacy.html">Privacy policy</a><span class="err">Please confirm so we can contact you</span></div>
+<p class="fn-sum err" data-sum role="alert" hidden></p>
+<p class="fn-slh-status" data-slh-status hidden role="status"></p>
+<button class="btn dark" type="submit">Send this inquiry {ARROW}</button>
+</form>
 </div>
 </div></section>'''
 
